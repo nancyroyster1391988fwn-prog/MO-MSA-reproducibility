@@ -1,145 +1,271 @@
-\documentclass[tikz,border=4pt]{standalone}
+\documentclass[tikz,border=3pt]{standalone}
 \usepackage[UTF8]{ctex}
 \usepackage{amsmath,amssymb}
-\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds,decorations.pathreplacing}
 
-\definecolor{navy}{HTML}{234E70}
-\definecolor{bluefill}{HTML}{E8F1F8}
-\definecolor{green}{HTML}{477A46}
-\definecolor{greenfill}{HTML}{EDF5EA}
-\definecolor{orange}{HTML}{B86524}
-\definecolor{orangefill}{HTML}{FFF1E5}
-\definecolor{purple}{HTML}{694A82}
-\definecolor{purplefill}{HTML}{F1EBF6}
-\definecolor{red}{HTML}{A33A3A}
-\definecolor{redfill}{HTML}{FBEAEA}
-\definecolor{grayline}{HTML}{68727D}
+\definecolor{ink}{HTML}{203040}
+\definecolor{muted}{HTML}{607080}
+\definecolor{blue}{HTML}{2E6F9E}
+\definecolor{bluefill}{HTML}{EAF4FA}
+\definecolor{green}{HTML}{4F7D3A}
+\definecolor{greenfill}{HTML}{EEF6E9}
+\definecolor{orange}{HTML}{C46B25}
+\definecolor{orangefill}{HTML}{FFF2E7}
+\definecolor{purple}{HTML}{72508C}
+\definecolor{purplefill}{HTML}{F3EDF8}
+\definecolor{red}{HTML}{B74646}
+\definecolor{redfill}{HTML}{FCEDED}
+\definecolor{gold}{HTML}{B38B18}
+\definecolor{goldfill}{HTML}{FFF8DD}
+\definecolor{gblue}{HTML}{3E8ED0}
+\definecolor{gorange}{HTML}{E58B35}
+\definecolor{ggreen}{HTML}{5BAE61}
+\definecolor{gpurple}{HTML}{9A6BC2}
 
 \begin{document}
 \begin{tikzpicture}[
   x=1cm,y=1cm,
-  font=\sffamily\footnotesize,
+  font=\sffamily\scriptsize,
   >=Latex,
-  flow/.style={-{Latex[length=2.2mm,width=1.5mm]},line width=0.75pt,draw=grayline},
-  feedback/.style={-{Latex[length=2.2mm,width=1.5mm]},line width=1.0pt,draw=green},
-  data/.style={draw=navy,fill=bluefill,rounded corners=2.2mm,line width=0.75pt,
-    minimum width=3.25cm,minimum height=1.45cm,align=center,inner sep=4pt},
-  search/.style={draw=green,fill=greenfill,rounded corners=2.2mm,line width=0.75pt,
-    minimum width=3.25cm,minimum height=1.45cm,align=center,inner sep=4pt},
-  operator/.style={draw=orange,fill=orangefill,rounded corners=2.2mm,line width=0.75pt,
-    minimum width=3.25cm,minimum height=1.45cm,align=center,inner sep=4pt},
-  archive/.style={draw=purple,fill=purplefill,rounded corners=2.2mm,line width=0.75pt,
-    minimum width=3.25cm,minimum height=1.45cm,align=center,inner sep=4pt},
-  output/.style={draw=red,fill=redfill,rounded corners=2.2mm,line width=0.8pt,
-    minimum width=3.25cm,minimum height=1.45cm,align=center,inner sep=4pt},
-  decision/.style={diamond,aspect=2.25,draw=grayline,fill=white,line width=0.75pt,
-    align=center,inner xsep=2pt,inner ysep=1pt,font=\sffamily\scriptsize},
-  stage/.style={draw=grayline,dashed,rounded corners=3mm,line width=0.75pt,inner sep=5mm},
-  labelbox/.style={fill=white,inner sep=1.5pt,font=\sffamily\bfseries\small,text=navy}
+  arrow/.style={-{Latex[length=2.2mm,width=1.45mm]},draw=muted,line width=.72pt},
+  loop/.style={-{Latex[length=2.6mm,width=1.8mm]},draw=green,line width=1.35pt,rounded corners=2mm},
+  panel/.style={draw=muted!70,fill=white,rounded corners=2mm,line width=.65pt},
+  softblue/.style={draw=blue,fill=bluefill,rounded corners=2mm,line width=.75pt},
+  softgreen/.style={draw=green,fill=greenfill,rounded corners=2mm,line width=.75pt},
+  softorange/.style={draw=orange,fill=orangefill,rounded corners=2mm,line width=.75pt},
+  softpurple/.style={draw=purple,fill=purplefill,rounded corners=2mm,line width=.75pt},
+  softred/.style={draw=red,fill=redfill,rounded corners=2mm,line width=.8pt},
+  stage/.style={draw=muted,dashed,rounded corners=3mm,line width=.7pt,inner sep=3.5mm},
+  stagehead/.style={rounded corners=1.5mm,inner xsep=4mm,inner ysep=1.2mm,font=\sffamily\bfseries\small},
+  title/.style={font=\sffamily\bfseries\footnotesize,text=ink,align=center},
+  note/.style={font=\sffamily\tiny,text=muted,align=center}
 ]
 
-% ---------- Stage I ----------
-\node[data] (input) at (0,8.6) {\textbf{有向时间网络输入}\\
-  $\mathcal G_T=(V,\mathcal E_T)$，群体$\mathcal C$\\[-1mm]
-  \tikz{\draw[navy,line width=.55pt] (0,0)--(.55,0)--(1.05,.22)--(1.55,-.05)--(2.0,.16);
-  \foreach \x/\y in {0/0,.55/0,1.05/.22,1.55/-.05,2/.16}{\fill[navy] (\x,\y) circle (1.25pt);}}
-};
-
-\node[data] (prior) at (4.05,8.6) {\textbf{时间--拓扑先验}\\
-  $q(v)=\epsilon+\sum p_\ell w(t_\ell)$\\
-  $\pi(v)=q(v)\big/\sum_{u\in V}q(u)$};
-
-\node[search] (init) at (8.10,8.6) {\textbf{成本分层初始化}\\
-  $k_i=1+\lfloor iB/P\rfloor$\\
-  先验／均匀／群体感知采样};
-
-\node[data] (eval0) at (12.15,8.6) {\textbf{搜索级联评价}\\
-  $\widehat\sigma_T(S),\ 1-|S|/B,\ \widehat{\mathcal J}(S)$\\
-  时间顺序保持不变};
-
-\node[archive] (state0) at (16.20,8.6) {\textbf{建立搜索状态}\\
-  种群$\mathcal P$，内部档案$\mathcal A$\\
-  唯一候选缓存$\mathcal H$};
-
-\draw[flow] (input)--(prior);
-\draw[flow] (prior)--(init);
-\draw[flow] (init)--(eval0);
-\draw[flow] (eval0)--(state0);
-
-\node[labelbox] at (8.10,10.15) {阶段 I：时间感知候选构造与初始化};
-\begin{scope}[on background layer]
-  \node[stage,fit=(input)(prior)(init)(eval0)(state0)] (stage1) {};
+% Stage I: temporal events become a search-ready state.
+\node[softblue,minimum width=3.15cm,minimum height=2.28cm] (netbox) at (1.45,10.25) {};
+\node[title] at (1.45,11.03) {有向时间网络};
+\begin{scope}[shift={(1.45,10.05)}]
+  \draw[muted!45,line width=.55pt] (-1.02,.02)--(-.42,.44)--(.18,.12)--(.78,.52);
+  \draw[muted!45,line width=.55pt] (-.42,.44)--(-.15,-.48)--(.18,.12)--(.92,-.32);
+  \draw[-{Latex[length=1.3mm]},blue,line width=.75pt] (-1.02,.02)--(-.42,.44);
+  \draw[-{Latex[length=1.3mm]},orange,line width=.75pt] (-.42,.44)--(.18,.12);
+  \draw[-{Latex[length=1.3mm]},green,line width=.75pt] (.18,.12)--(.78,.52);
+  \draw[-{Latex[length=1.3mm]},purple,line width=.75pt] (-.15,-.48)--(.92,-.32);
+  \foreach \x/\y/\c in {-1.02/.02/gblue,-.42/.44/gorange,-.15/-.48/ggreen,.18/.12/gblue,.78/.52/gpurple,.92/-.32/gorange}
+    \fill[\c] (\x,\y) circle (2.25pt);
+  \node[note] at (0,-.82) {$\mathcal G_T=(V,\mathcal E_T),\;\mathcal C=\{C_k\}$};
 \end{scope}
 
-% ---------- Stage II ----------
-\node[search] (parents) at (0,5.55) {\textbf{双源选择}\\
-  从$\mathcal P$选父代$S_p$\\
-  从$\mathcal A$选稀疏领导者$S_l$};
-
-\node[operator] (variation) at (4.05,5.55) {\textbf{集合级候选生成}\\
-  公共节点继承＋并集补充\\
-  自适应添加／删除／替换};
-
-\node[operator] (repair) at (8.10,5.55) {\textbf{有界群体感知修复}\\
-  以$p_{\mathrm r}$补充缺失群体\\
-  保证$1\le |S|\le B$};
-
-\node[data] (cacheeval) at (12.15,5.55) {\textbf{缓存检查与评价}\\
-  重复集合：复用$\mathcal H$\\
-  新集合：级联评价，$U_e\!\leftarrow\!U_e+1$};
-
-\node[search] (select) at (16.20,5.55) {\textbf{环境选择与档案更新}\\
-  非支配排序＋拥挤距离\\
-  更新$\mathcal P$与持久档案$\mathcal A$};
-
-\node[decision] (budget) at (16.20,3.62) {$U_e<U_{\max}$？};
-
-\draw[flow] (state0.south) -- ++(0,-.42) -| (parents.north);
-\draw[flow] (parents)--(variation);
-\draw[flow] (variation)--(repair);
-\draw[flow] (repair)--(cacheeval);
-\draw[flow] (cacheeval)--(select);
-\draw[flow] (select)--(budget);
-\draw[feedback] (budget.west) -- ++(-.55,0) |- node[pos=.24,left,font=\sffamily\scriptsize,text=green]{是：继续搜索} (parents.south);
-
-\node[labelbox] at (8.10,7.08) {阶段 II：持久档案引导的集合搜索};
-\begin{scope}[on background layer]
-  \node[stage,fit=(parents)(variation)(repair)(cacheeval)(select)(budget)] (stage2) {};
+\node[softblue,minimum width=3.30cm,minimum height=2.28cm] (priorbox) at (5.10,10.25) {};
+\node[title] at (5.10,11.03) {时间--拓扑先验};
+\begin{scope}[shift={(5.10,10.18)}]
+  \draw[blue,line width=.7pt] (-1.1,-.42)--(-1.1,.50) (-1.1,-.42)--(1.08,-.42);
+  \foreach \x/\h/\c in {-0.78/.30/gblue,-0.36/.68/gorange,.06/.46/ggreen,.48/.86/gpurple,.90/.56/gblue}
+    \draw[\c,line width=3.0pt] (\x,-.40)--(\x,-.40+\h);
+  \draw[orange,line width=.7pt] (-.95,.55) .. controls (-.35,.95) and (.28,.10) .. (1.00,.62);
+  \node[note] at (0,-.67) {$q(v)=\epsilon+\sum p_\ell w(t_\ell)$\\$\pi(v)\propto q(v)$};
 \end{scope}
 
-% ---------- Stage III ----------
-\node[archive] (report) at (16.20,1.15) {\textbf{重建报告档案}\\
-  从全部缓存集合$\mathcal H$\\
-  提取非支配解并去重};
-
-\node[archive] (represent) at (12.15,1.15) {\textbf{代表解选择}\\
-  覆盖边界与稀疏目标区域\\
-  最多保留$L$个方案};
-
-\node[output] (validate) at (8.10,1.15) {\textbf{独立高精度验证}\\
-  新随机种子，$R_v>R_s$\\
-  重估传播、公平与群体诊断};
-
-\node[output] (front) at (4.05,1.15) {\textbf{验证Pareto解集}\\
-  传播规模$\uparrow$／成本$\downarrow$／公平性$\uparrow$\\[-.8mm]
-  \tikz{\draw[red!70,line width=.55pt] (0,0)--(0,.46) (0,0)--(.92,0);
-  \foreach \x/\y in {.12/.10,.27/.19,.43/.27,.61/.34,.79/.39}{\fill[red] (\x,\y) circle (1.25pt);}}
-};
-
-\draw[flow] (budget.south) -- node[pos=.24,right,font=\sffamily\scriptsize]{否：预算耗尽} (report.north);
-\draw[flow] (report)--(represent);
-\draw[flow] (represent)--(validate);
-\draw[flow] (validate)--(front);
-
-\node[labelbox,text=red] at (10.10,2.57) {阶段 III：搜索后报告与独立验证};
-\begin{scope}[on background layer]
-  \node[stage,fit=(report)(represent)(validate)(front)] (stage3) {};
+\node[softgreen,minimum width=4.00cm,minimum height=2.28cm] (initbox) at (9.18,10.25) {};
+\node[title] at (9.18,11.03) {成本分层种群初始化};
+\begin{scope}[shift={(9.18,10.30)}]
+  \foreach \yy/\lab in {.35/{$k=1$},-.10/{$k=\lceil B/2\rceil$},-.55/{$k=B$}}{
+    \draw[muted!60,fill=white,rounded corners=1mm] (-1.53,\yy-.16) rectangle (1.53,\yy+.16);
+    \node[font=\sffamily\tiny,text=muted,anchor=east] at (-1.02,\yy) {\lab};
+  }
+  \foreach \x/\c in {-.78/gblue,-.52/gorange}{\fill[\c] (\x,.35) circle (2.05pt);}
+  \foreach \x/\c in {-.78/gblue,-.52/gorange,-.26/ggreen,0/gpurple}{\fill[\c] (\x,-.10) circle (2.05pt);}
+  \foreach \x/\c in {-.78/gblue,-.52/gorange,-.26/ggreen,0/gpurple,.26/gblue,.52/gorange}{\fill[\c] (\x,-.55) circle (2.05pt);}
+  \node[note,anchor=west] at (.72,.35) {先验};
+  \node[note,anchor=west] at (.72,-.10) {均匀};
+  \node[note,anchor=west] at (.72,-.55) {群体感知};
 \end{scope}
 
-% Information annotations
-\node[font=\sffamily\scriptsize,text=grayline,align=center] at (8.10,-.32)
-  {内部档案$\mathcal A$仅引导搜索；报告档案由全部已评价集合重建。\\
-   唯一候选预算统一计算量，独立验证降低搜索期Monte Carlo噪声造成的选择偏差。};
+\node[softpurple,minimum width=3.48cm,minimum height=2.28cm] (statebox) at (13.48,10.25) {};
+\node[title] at (13.48,11.03) {搜索状态建立};
+\begin{scope}[shift={(13.48,10.02)}]
+  \draw[purple,fill=white,rounded corners=.8mm] (-1.30,.38) rectangle (-.35,.82);
+  \draw[purple,fill=white,rounded corners=.8mm] (-1.12,.18) rectangle (-.17,.62);
+  \node[font=\tiny,text=purple] at (-.65,.43) {$\mathcal P$};
+  \draw[purple,fill=purple!12] (.08,.18) rectangle (.92,.82);
+  \foreach \x/\y in {.22/.32,.38/.46,.55/.58,.75/.69}{\fill[purple] (\x,\y) circle (1.25pt);}
+  \node[font=\tiny,text=purple] at (.50,.00) {$\mathcal A$};
+  \draw[gold,fill=goldfill] (-.82,-.70) ellipse (.48 and .16);
+  \draw[gold,fill=goldfill] (-1.30,-.70) rectangle (-.34,-.30);
+  \draw[gold] (-1.30,-.30) arc (180:360:.48 and .16);
+  \node[font=\tiny,text=gold] at (-.82,-.50) {$\mathcal H$};
+  \node[note,anchor=west] at (-.12,-.50) {唯一候选缓存};
+\end{scope}
+
+\node[softblue,minimum width=2.34cm,minimum height=2.28cm] (objbox) at (16.70,10.25) {};
+\node[title] at (16.70,11.03) {三目标评价};
+\node[align=left,font=\sffamily\scriptsize,text=ink] at (16.70,10.24)
+  {$\widehat\sigma_T(S)\;\uparrow$\\[1.2mm]
+   $1-|S|/B\;\uparrow$\\[1.2mm]
+   $\widehat{\mathcal J}(S)\;\uparrow$};
+
+\draw[arrow] (netbox)--(priorbox);
+\draw[arrow] (priorbox)--(initbox);
+\draw[arrow] (initbox)--(statebox);
+\draw[arrow] (statebox)--(objbox);
+\begin{scope}[on background layer]
+  \node[stage,fit=(netbox)(priorbox)(initbox)(statebox)(objbox)] (stage1) {};
+\end{scope}
+\node[stagehead,fill=blue!15,text=blue] at (9.1,12.15)
+  {阶段 I：从时间事件流到搜索就绪状态};
+
+% Stage II: sets, operators, cache evaluation and a persistent archive.
+\node[panel,minimum width=3.15cm,minimum height=4.35cm] (population) at (1.48,6.05) {};
+\node[title] at (1.48,7.76) {双源父代选择};
+\node[note] at (1.48,7.42) {种群 $\mathcal P$ + 稀疏领导者 $\mathcal A$};
+\begin{scope}[shift={(1.48,6.67)}]
+  \foreach \yy/\tag in {.35/{$S_p$},-.28/{$S_l$}}{
+    \draw[muted!55,fill=white,rounded corners=1mm] (-1.18,\yy-.22) rectangle (1.18,\yy+.22);
+    \node[font=\tiny,text=muted,anchor=west] at (-1.08,\yy) {\tag};
+  }
+  \foreach \x/\c in {-.48/gblue,-.20/gorange,.08/ggreen,.36/gpurple,.64/gblue}{\fill[\c] (\x,.35) circle (2.15pt);}
+  \foreach \x/\c in {-.48/gpurple,-.20/gblue,.08/ggreen,.36/gorange}{\fill[\c] (\x,-.28) circle (2.15pt);}
+  \draw[green,line width=.8pt] (-.80,-.84)--(.80,-.84);
+  \node[note] at (0,-1.10) {拥挤距离偏向稀疏目标区域};
+\end{scope}
+
+\node[softorange,minimum width=3.00cm,minimum height=4.35cm] (variation) at (5.05,6.05) {};
+\node[title] at (5.05,7.76) {集合级变异};
+\begin{scope}[shift={(5.05,6.40)}]
+  \draw[orange,fill=white,rounded corners=1mm] (-1.13,.78) rectangle (1.13,1.18);
+  \foreach \x/\c in {-.62/gblue,-.31/gorange,0/ggreen,.31/gpurple,.62/gblue}{\fill[\c] (\x,.98) circle (2.1pt);}
+  \draw[arrow,draw=orange] (0,.72)--(0,.30);
+  \node[circle,draw=orange,fill=white,minimum size=5.8mm,font=\bfseries\small,text=orange] at (-.70,-.02) {+};
+  \node[circle,draw=orange,fill=white,minimum size=5.8mm,font=\bfseries\small,text=orange] at (0,-.02) {$-$};
+  \node[circle,draw=orange,fill=white,minimum size=5.8mm,font=\bfseries\small,text=orange] at (.70,-.02) {$\leftrightarrow$};
+  \node[note] at (-.70,-.48) {添加};
+  \node[note] at (0,-.48) {删除};
+  \node[note] at (.70,-.48) {替换};
+  \draw[orange,fill=white,rounded corners=1mm] (-1.13,-1.17) rectangle (1.13,-.77);
+  \foreach \x/\c in {-.45/gblue,-.15/ggreen,.15/gpurple,.45/gorange}{\fill[\c] (\x,-.97) circle (2.1pt);}
+  \node[note] at (0,-1.48) {公共节点继承 + 并集补充};
+\end{scope}
+
+\node[softgreen,minimum width=2.75cm,minimum height=4.35cm] (repair) at (8.38,6.05) {};
+\node[title] at (8.38,7.76) {群体感知修复};
+\begin{scope}[shift={(8.38,6.28)}]
+  \draw[muted!50,fill=white] (0,.45) circle (.88);
+  \foreach \a/\c in {30/gblue,120/gorange,210/ggreen}{
+    \fill[\c] ({.55*cos(\a)},{.55*sin(\a)+.45}) circle (3.3pt);
+  }
+  \draw[gpurple,dashed,line width=.8pt] ({.55*cos(300)},{.55*sin(300)+.45}) circle (4.1pt);
+  \node[font=\tiny,text=gpurple] at (.82,-.28) {缺失};
+  \draw[-{Latex[length=1.6mm]},green,line width=.9pt] (.88,-.20) .. controls (1.15,-.62) and (.75,-.92) .. (.35,-.82);
+  \fill[gpurple] (.05,-.82) circle (3.3pt);
+  \node[note] at (0,-1.33) {以 $p_{\mathrm r}$ 柔性补充\\并保持 $1\le |S|\le B$};
+\end{scope}
+
+\node[softblue,minimum width=3.05cm,minimum height=4.35cm] (evaluate) at (11.65,6.05) {};
+\node[title] at (11.65,7.76) {缓存与时间扩散评价};
+\begin{scope}[shift={(11.65,6.52)}]
+  \draw[blue,fill=white] (-.95,.58) ellipse (.46 and .14);
+  \draw[blue,fill=white] (-1.41,.58) rectangle (-.49,1.10);
+  \draw[blue] (-1.41,1.10) arc (180:360:.46 and .14);
+  \node[font=\tiny,text=blue] at (-.95,.82) {$\mathcal H$};
+  \node[font=\tiny,text=muted] at (.08,.83) {重复?};
+  \draw[arrow] (.47,.82)--(.92,.82);
+  \node[font=\tiny,text=green] at (1.06,.82) {复用};
+  \draw[arrow] (-.15,.52)--(-.15,.06);
+  \node[note] at (.40,.28) {新集合};
+  \draw[muted!55] (-1.05,-.20)--(-.40,.12)--(.10,-.36)--(.70,.02)--(1.08,-.46);
+  \foreach \x/\y/\c in {-1.05/-.20/gblue,-.40/.12/gorange,.10/-.36/ggreen,.70/.02/gpurple,1.08/-.46/gblue}{\fill[\c] (\x,\y) circle (2.3pt);}
+  \foreach \x/\lab in {-1.05/{$t_1$},-.40/{$t_2$},.10/{$t_3$},.70/{$t_4$}}{\node[font=\tiny,text=muted] at (\x,-.72) {\lab};}
+  \node[note] at (0,-1.22) {独立级联并行；事件顺序不变};
+\end{scope}
+
+\node[softpurple,minimum width=3.35cm,minimum height=4.35cm] (archive) at (15.75,6.05) {};
+\node[title] at (15.75,7.76) {持久非支配档案 $\mathcal A$};
+\begin{scope}[shift={(15.75,6.18)}]
+  \draw[purple,line width=.72pt] (-1.12,-.80)--(-1.12,1.15) (-1.12,-.80)--(1.20,-.80);
+  \draw[purple!40,dashed,line width=.5pt] (-.58,-.80)--(-.58,1.05) (.02,-.80)--(.02,1.05) (.62,-.80)--(.62,1.05);
+  \draw[purple,line width=1pt] (-.92,-.55) .. controls (-.55,-.05) and (-.05,.05) .. (.18,.50) .. controls (.45,.92) and (.82,.83) .. (1.02,1.05);
+  \foreach \x/\y/\m in {-.92/-.55/2.0,-.63/-.18/1.8,-.30/.02/1.9,.18/.50/2.5,.52/.82/1.9,1.02/1.05/2.0}{\fill[purple] (\x,\y) circle (\m pt);}
+  \draw[green,line width=1pt] (.18,.50) circle (4.0pt);
+  \node[note,text=green] at (.34,.17) {稀疏领导者};
+  \node[note] at (0,-1.18) {非支配排序 + 拥挤距离};
+\end{scope}
+
+\draw[arrow] (objbox.south) -- ++(0,-.38) -| (population.north);
+\draw[arrow] (population)--(variation);
+\draw[arrow] (variation)--(repair);
+\draw[arrow] (repair)--(evaluate);
+\draw[arrow] (evaluate)--(archive);
+\draw[loop] (archive.south) -- ++(0,-.44) -| node[pos=.35,above,font=\sffamily\tiny,text=green]
+  {稀疏领导者反馈：探索尚未覆盖的折中区域} (population.south);
+\begin{scope}[on background layer]
+  \node[stage,fit=(population)(variation)(repair)(evaluate)(archive)] (stage2) {};
+\end{scope}
+\node[stagehead,fill=green!15,text=green] at (9.1,8.55)
+  {阶段 II：档案引导的可变基数集合搜索};
+
+% Stage III: reporting and independent high-fidelity validation.
+\node[softpurple,minimum width=3.35cm,minimum height=2.15cm] (report) at (2.05,1.35) {};
+\node[title] at (2.05,2.00) {重建报告档案};
+\begin{scope}[shift={(2.05,1.25)}]
+  \draw[gold,fill=goldfill] (-1.08,.20) ellipse (.42 and .13);
+  \draw[gold,fill=goldfill] (-1.50,.20) rectangle (-.66,.66);
+  \draw[gold] (-1.50,.66) arc (180:360:.42 and .13);
+  \node[font=\tiny,text=gold] at (-1.08,.43) {$\mathcal H$};
+  \draw[arrow] (-.55,.43)--(-.10,.43);
+  \draw[purple,line width=.65pt] (.10,-.15)--(.10,.70) (.10,-.15)--(1.25,-.15);
+  \foreach \x/\y in {.28/.02,.50/.20,.74/.37,.98/.56}{\fill[purple] (\x,\y) circle (1.55pt);}
+  \node[note] at (0,-.52) {从全部已评价集合提取并去重};
+\end{scope}
+
+\node[softblue,minimum width=3.35cm,minimum height=2.15cm] (represent) at (6.10,1.35) {};
+\node[title] at (6.10,2.00) {代表方案选择};
+\begin{scope}[shift={(6.10,1.25)}]
+  \foreach \yy/\c/\tag in {.53/red/{传播端},.13/purple/{膝点},-.27/blue/{公平端}}{
+    \draw[muted!55,fill=white,rounded corners=.8mm] (-1.30,\yy-.14) rectangle (1.30,\yy+.14);
+    \fill[\c] (-.96,\yy) circle (2pt);
+    \foreach \x/\cc in {-.52/gblue,-.28/gorange,-.04/ggreen,.20/gpurple}{\fill[\cc] (\x,\yy) circle (1.75pt);}
+    \node[font=\tiny,text=muted,anchor=west] at (.48,\yy) {\tag};
+  }
+  \node[note] at (0,-.60) {覆盖边界、膝点与稀疏区域};
+\end{scope}
+
+\node[softred,minimum width=3.55cm,minimum height=2.15cm] (validate) at (10.33,1.35) {};
+\node[title] at (10.33,2.00) {独立高精度验证};
+\begin{scope}[shift={(10.33,1.28)}]
+  \draw[red!70,line width=.65pt] (-1.28,-.25)--(-1.28,.62) (-1.28,-.25)--(1.25,-.25);
+  \foreach \i in {1,...,18}{
+    \pgfmathsetmacro{\xx}{-1.12+2.20*\i/19}
+    \pgfmathsetmacro{\yy}{.08+.26*sin(37*\i)+.24*\i/19}
+    \fill[red!65] (\xx,\yy) circle (.85pt);
+  }
+  \draw[red,line width=1pt] (-1.00,.12) .. controls (-.40,.15) and (.25,.42) .. (1.03,.55);
+  \node[note] at (0,-.60) {新随机种子，$R_v>R_s$};
+\end{scope}
+
+\node[softred,minimum width=3.68cm,minimum height=2.15cm] (portfolio) at (14.78,1.35) {};
+\node[title,text=red] at (14.78,2.00) {可部署 Pareto 方案集};
+\begin{scope}[shift={(14.78,1.30)}]
+  \foreach \yy/\cost in {.48/{$|S|=2$},.06/{$|S|=5$},-.36/{$|S|=B$}}{
+    \node[font=\tiny,text=muted,anchor=east] at (-.95,\yy) {\cost};
+    \draw[muted!55,fill=white,rounded corners=.8mm] (-.82,\yy-.13) rectangle (1.30,\yy+.13);
+  }
+  \foreach \x/\c in {-.60/gblue,-.32/gorange}{\fill[\c] (\x,.48) circle (1.8pt);}
+  \foreach \x/\c in {-.60/gblue,-.35/gorange,-.10/ggreen,.15/gpurple,.40/gblue}{\fill[\c] (\x,.06) circle (1.8pt);}
+  \foreach \x/\c in {-.60/gblue,-.35/gorange,-.10/ggreen,.15/gpurple,.40/gblue,.65/gorange,.90/ggreen}{\fill[\c] (\x,-.36) circle (1.8pt);}
+  \node[font=\tiny,text=red] at (1.07,.48) {$\sigma\uparrow$};
+  \node[font=\tiny,text=red] at (1.07,.06) {膝点};
+  \node[font=\tiny,text=red] at (1.07,-.36) {$\mathcal J\uparrow$};
+\end{scope}
+
+\draw[arrow] (archive.south) -- ++(0,-.72) -| node[pos=.25,right,font=\sffamily\tiny,text=muted]{预算耗尽} (report.north);
+\draw[arrow] (report)--(represent);
+\draw[arrow] (represent)--(validate);
+\draw[arrow] (validate)--(portfolio);
+\begin{scope}[on background layer]
+  \node[stage,fit=(report)(represent)(validate)(portfolio)] (stage3) {};
+\end{scope}
+\node[stagehead,fill=red!12,text=red] at (9.1,2.95)
+  {阶段 III：搜索后报告与独立验证};
 
 \end{tikzpicture}
 \end{document}
