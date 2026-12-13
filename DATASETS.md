@@ -27,6 +27,7 @@ and verifies the expected SHA-256 digest.
 | `superuser` | `sx-superuser.txt.gz` | <https://snap.stanford.edu/data/sx-stackoverflow.html> | `35367fa1357d28ba92b06f75a2616cdf983e0c5b70b9560f36440e39648cc928` |
 | `reddit` | `soc-redditHyperlinks-body.tsv` | <https://snap.stanford.edu/data/soc-RedditHyperlinks.html> | `9bbf57511dc0da7369c2e896d865b68f170136def4f223f4c9e9e10818f4bfb5` |
 | `wikitalk` | `wiki-talk-temporal.txt.gz` | <https://snap.stanford.edu/data/wiki-talk-temporal.html> | `2053b1f5bb3c46320f8e4da91aa6d7d79ec8d78e2c8cc99cede609c0c375f33e` |
+| `stackoverflow-a2q` | `sx-stackoverflow-a2q.txt.gz` | <https://snap.stanford.edu/data/sx-stackoverflow.html> | Recorded in `preparation_report.json` after the size-checked download |
 
 ## Processing policies
 
@@ -39,6 +40,10 @@ and verifies the expected SHA-256 digest.
 - **WikiTalk scalability:** nested 10K, 100K and 1M activity-ranked node sets are
   constructed with deterministic event sampling and eight balanced activity
   strata. These strata are scalability proxies only.
+- **StackOverflow-A2Q scalability:** nested 100K, 1M and 2M activity-ranked node
+  sets are constructed with the same deterministic event-sampling rule. The
+  focused runner evaluates MO-MSA-v3 only and is evidence of computational
+  feasibility, not an equal-budget algorithm comparison.
 - **Controlled SBM:** generation parameters and random seeds are stored beside
   each event list in JSON metadata.
 

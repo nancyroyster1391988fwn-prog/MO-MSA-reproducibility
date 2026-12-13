@@ -38,12 +38,21 @@ FILES = {
         "path": "data/large_temporal/wiki-talk-temporal.txt.gz",
         "sha256": "2053b1f5bb3c46320f8e4da91aa6d7d79ec8d78e2c8cc99cede609c0c375f33e",
     },
+    "stackoverflow-a2q": {
+        "url": "https://snap.stanford.edu/data/sx-stackoverflow-a2q.txt.gz",
+        "path": "data/large_temporal/sx-stackoverflow-a2q.txt.gz",
+        "bytes": 164_703_302,
+        # SNAP does not publish a digest on the dataset page.  The exact
+        # digest is recorded by the preparation report after download.
+        "sha256": None,
+    },
 }
 
 GROUPS = {
     "mathoverflow": ["mathoverflow"],
     "communication": ["askubuntu", "superuser", "reddit"],
     "wikitalk": ["wikitalk"],
+    "stackoverflow-a2q": ["stackoverflow-a2q"],
     "all": list(FILES),
 }
 
@@ -62,12 +71,16 @@ def download(key: str, force: bool = False) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists() and not force:
         actual = sha256(destination)
-        if actual == spec["sha256"]:
+        size_ok = spec.get("bytes") is None or destination.stat().st_size == spec["bytes"]
+        digest_ok = spec.get("sha256") is None or actual == spec["sha256"]
+        if size_ok and digest_ok:
             print(f"verified existing {key}: {destination}")
+            print(f"sha256: {actual}")
             return
         raise RuntimeError(
             f"existing file has wrong digest: {destination}\n"
-            f"expected {spec['sha256']}\nactual   {actual}\n"
+            f"expected digest {spec.get('sha256')} and bytes {spec.get('bytes')}\n"
+            f"actual digest   {actual} and bytes {destination.stat().st_size}\n"
             "use --force to replace it"
         )
     request = Request(spec["url"], headers={"User-Agent": "MO-MSA-reproducibility/0.1"})
@@ -76,11 +89,16 @@ def download(key: str, force: bool = False) -> None:
         with urlopen(request, timeout=120) as response:
             shutil.copyfileobj(response, temp, length=1024 * 1024)
     actual = sha256(temporary)
-    if actual != spec["sha256"]:
+    if spec.get("bytes") is not None and temporary.stat().st_size != spec["bytes"]:
+        actual_bytes = temporary.stat().st_size
+        temporary.unlink(missing_ok=True)
+        raise RuntimeError(f"size mismatch for {key}: {actual_bytes}")
+    if spec.get("sha256") is not None and actual != spec["sha256"]:
         temporary.unlink(missing_ok=True)
         raise RuntimeError(f"digest mismatch for {key}: {actual}")
     temporary.replace(destination)
     print(f"downloaded and verified {key}: {destination}")
+    print(f"sha256: {actual}")
 
 
 def main() -> None:

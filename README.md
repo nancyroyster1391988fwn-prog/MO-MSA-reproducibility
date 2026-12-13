@@ -16,7 +16,7 @@ experiment/imexp/                 Core algorithms, diffusion and metrics
 experiment/run_comprehensive.py   Five controlled temporal-SBM experiments
 experiment/run_mathoverflow_*.py  MathOverflow benchmark
 experiment/run_posthoc_*.py       Three communication-network extensions
-experiment/run_*scalability*.py   10K/100K/1M scalability experiments
+experiment/run_*scalability*.py   Real-network scalability experiments up to 2M nodes
 experiment/tests/                 Unit and protocol tests
 experiment/results/reported/      Run-level metrics and aggregate statistics
 data/temporal_sbm/                 Synthetic event lists and group labels
@@ -95,6 +95,20 @@ The scalability runner measures synchronized wall time and peak CUDA allocated
 memory. Its resource wrapper uses the current logical CUDA device, avoiding the
 `Invalid device argument` failure seen with integer device arguments in some
 recent PyTorch/CUDA combinations.
+
+## Run the larger StackOverflow-A2Q MO-MSA study
+
+This focused feasibility experiment uses nested 100K, 1M and 2M node samples
+from the 2.46M-node StackOverflow question-answer temporal network. It runs
+MO-MSA-v3 only (three seeds per size) and therefore must not be presented as a
+new comparison against the external baselines.
+
+```bash
+python scripts/download_data.py --dataset stackoverflow-a2q
+python experiment/run_stackoverflow_momsa_gpu.py --prepare
+CUDA_VISIBLE_DEVICES=2 python experiment/run_stackoverflow_momsa_gpu.py --start
+python experiment/run_stackoverflow_momsa_gpu.py --status
+```
 
 ## Reported results
 

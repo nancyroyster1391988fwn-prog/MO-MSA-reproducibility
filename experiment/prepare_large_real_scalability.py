@@ -67,7 +67,17 @@ def keep_event(line_number: int, threshold: int) -> bool:
     return value < threshold
 
 
-def prepare_one(spec: dict, raw_root: Path, out: Path) -> tuple[list[dict], dict]:
+def prepare_one(
+    spec: dict,
+    raw_root: Path,
+    out: Path,
+    sizes: list[int] | tuple[int, ...] | None = None,
+) -> tuple[list[dict], dict]:
+    levels = list(SIZES if sizes is None else sizes)
+    if not levels or any(size <= 0 for size in levels):
+        raise ValueError("sizes must contain positive node counts")
+    if levels != sorted(set(levels)):
+        raise ValueError("sizes must be strictly increasing and unique")
     raw = raw_root / spec["file"]
     if not raw.is_file():
         raise FileNotFoundError(raw)
@@ -82,17 +92,17 @@ def prepare_one(spec: dict, raw_root: Path, out: Path) -> tuple[list[dict], dict
         valid_events += 1
         time_min = timestamp if time_min is None else min(time_min, timestamp)
         time_max = timestamp if time_max is None else max(time_max, timestamp)
-    if len(activity) < max(SIZES):
+    if len(activity) < max(levels):
         raise ValueError(f"{spec['name']} has only {len(activity)} parsed nodes")
 
-    ranked = sorted(activity, key=lambda node: (-activity[node], node))[: max(SIZES)]
-    selected = {size: set(ranked[:size]) for size in SIZES}
-    induced_counts = {size: 0 for size in SIZES}
-    covered_nodes = {size: set() for size in SIZES}
-    coverage_lines = {size: set() for size in SIZES}
+    ranked = sorted(activity, key=lambda node: (-activity[node], node))[: max(levels)]
+    selected = {size: set(ranked[:size]) for size in levels}
+    induced_counts = {size: 0 for size in levels}
+    covered_nodes = {size: set() for size in levels}
+    coverage_lines = {size: set() for size in levels}
     print(f"[{spec['name']}] pass 2/3: counting induced events", flush=True)
     for line_number, source, target, _ in iter_events(raw):
-        for size in SIZES:
+        for size in levels:
             if source in selected[size] and target in selected[size]:
                 induced_counts[size] += 1
                 if source not in covered_nodes[size] or target not in covered_nodes[size]:
@@ -104,15 +114,15 @@ def prepare_one(spec: dict, raw_root: Path, out: Path) -> tuple[list[dict], dict
         size: min(HASH_DENOMINATOR, int(HASH_DENOMINATOR * min(1.0,
             max(0, EVENTS_PER_NODE * size - len(coverage_lines[size]))
             / max(1, induced_counts[size] - len(coverage_lines[size]))
-        ))) for size in SIZES
+        ))) for size in levels
     }
     buffers = {
         size: {"source": array("q"), "target": array("q"), "time": array("q")}
-        for size in SIZES
+        for size in levels
     }
     print(f"[{spec['name']}] pass 3/3: deterministic event sampling", flush=True)
     for line_number, source, target, timestamp in iter_events(raw):
-        for size in SIZES:
+        for size in levels:
             if (source in selected[size] and target in selected[size]
                     and (line_number in coverage_lines[size]
                          or keep_event(line_number, thresholds[size]))):
@@ -122,7 +132,7 @@ def prepare_one(spec: dict, raw_root: Path, out: Path) -> tuple[list[dict], dict
 
     raw_digest = sha256(raw)
     datasets, level_audits = [], []
-    for size in SIZES:
+    for size in levels:
         node_ids = np.sort(np.asarray(ranked[:size], dtype=np.int64))
         source_raw = np.frombuffer(buffers[size]["source"], dtype=np.int64)
         target_raw = np.frombuffer(buffers[size]["target"], dtype=np.int64)
