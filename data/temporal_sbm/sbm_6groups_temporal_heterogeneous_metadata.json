@@ -1,0 +1,17 @@
+{
+  "name": "sbm_6groups_temporal_heterogeneous",
+  "nodes": 870,
+  "events": 5445,
+  "groups": [
+    300,
+    220,
+    160,
+    100,
+    60,
+    30
+  ],
+  "p_in": 0.08,
+  "p_out": 0.01,
+  "time_steps": 30,
+  "seed": 20261202
+}

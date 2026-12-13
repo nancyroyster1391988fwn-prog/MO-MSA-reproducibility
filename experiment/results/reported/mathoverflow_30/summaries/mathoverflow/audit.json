@@ -1,0 +1,57 @@
+{
+  "combinations": 300,
+  "budget_status": [
+    {
+      "algorithm": "CEA-FIM-MO-TIC",
+      "status": "complete",
+      "count": 30
+    },
+    {
+      "algorithm": "Degree-Sweep",
+      "status": "cheap_reference",
+      "count": 30
+    },
+    {
+      "algorithm": "MO-MSA-v3",
+      "status": "complete",
+      "count": 30
+    },
+    {
+      "algorithm": "MO-MSA-v4",
+      "status": "complete",
+      "count": 30
+    },
+    {
+      "algorithm": "MOEA/D",
+      "status": "complete",
+      "count": 30
+    },
+    {
+      "algorithm": "NSGA-II",
+      "status": "complete",
+      "count": 30
+    },
+    {
+      "algorithm": "NSGA-III",
+      "status": "complete",
+      "count": 30
+    },
+    {
+      "algorithm": "Random",
+      "status": "complete",
+      "count": 30
+    },
+    {
+      "algorithm": "SPEA2",
+      "status": "complete",
+      "count": 30
+    },
+    {
+      "algorithm": "SetMOGWO-MO-TIC",
+      "status": "complete",
+      "count": 30
+    }
+  ],
+  "protocol_sha256": "b9bc44b05f77e812fa7c987d4032285f6097bca3d14647ab3f7eab833c76e421",
+  "finished_at": "2026-12-12T13:09:57.700732+00:00"
+}

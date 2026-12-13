@@ -1,0 +1,3 @@
+-r requirements.txt
+# Install a CUDA-enabled PyTorch build separately for the target driver.
+# The reported GPU experiments used torch 2.13.0+cu130.

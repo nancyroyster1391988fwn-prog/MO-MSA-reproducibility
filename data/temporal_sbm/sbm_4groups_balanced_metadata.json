@@ -1,0 +1,15 @@
+{
+  "name": "sbm_4groups_balanced",
+  "nodes": 1000,
+  "events": 8699,
+  "groups": [
+    250,
+    250,
+    250,
+    250
+  ],
+  "p_in": 0.1,
+  "p_out": 0.015,
+  "time_steps": 30,
+  "seed": 20261202
+}

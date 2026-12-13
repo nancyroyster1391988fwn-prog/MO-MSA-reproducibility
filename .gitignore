@@ -1,0 +1,36 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+
+# Runtime outputs and frozen snapshots
+experiment/results/runs/
+experiment/results/*/jobs/
+experiment/results/*/frozen/
+experiment/results/*/manager.log
+experiment/results/*/run.lock
+
+# Third-party raw datasets are downloaded locally, not redistributed here.
+data/raw/
+data/large_temporal/
+data/heldout_communication/raw/
+data/stackoverflow/*.txt
+data/stackoverflow/*.gz
+
+# LaTeX build products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.xdv
+paper/figures/*.aux
+paper/figures/*.log
+

@@ -1,0 +1,170 @@
+{
+  "created_at": "2026-12-07T12:38:14.028253+00:00",
+  "algorithm_independent": true,
+  "candidates": [
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.05,
+    0.1
+  ],
+  "datasets": [
+    {
+      "dataset": "askubuntu",
+      "target_median_spread_fraction": 0.1,
+      "calibration_cascades": 32,
+      "calibration_seed_count": 16,
+      "trials": [
+        {
+          "probability": 0.001,
+          "median_spread_fraction": 0.00021949078138718174,
+          "mean_spread_fraction": 0.00022506378950834066,
+          "minimum": 0.00021949078138718174,
+          "maximum": 0.0003017998244073749
+        },
+        {
+          "probability": 0.003,
+          "median_spread_fraction": 0.00021949078138718174,
+          "mean_spread_fraction": 0.00024221150680421425,
+          "minimum": 0.00021949078138718174,
+          "maximum": 0.0005487269534679544
+        },
+        {
+          "probability": 0.01,
+          "median_spread_fraction": 0.00021949078138718174,
+          "mean_spread_fraction": 0.00028593818590869183,
+          "minimum": 0.00021949078138718174,
+          "maximum": 0.0011797629499561018
+        },
+        {
+          "probability": 0.03,
+          "median_spread_fraction": 0.00022292032484635645,
+          "mean_spread_fraction": 0.0006901956211589113,
+          "minimum": 0.00021949078138718174,
+          "maximum": 0.006756200614574188
+        },
+        {
+          "probability": 0.05,
+          "median_spread_fraction": 0.00022634986830553117,
+          "mean_spread_fraction": 0.0019762744183494294,
+          "minimum": 0.00021949078138718174,
+          "maximum": 0.025515803336259878
+        },
+        {
+          "probability": 0.1,
+          "median_spread_fraction": 0.00025035667251975416,
+          "mean_spread_fraction": 0.008289206540825284,
+          "minimum": 0.00021949078138718174,
+          "maximum": 0.10770138279192273
+        }
+      ],
+      "selected_probability": 0.1,
+      "selection_rule": "closest median one-seed spread fraction to 0.10; lower probability breaks ties"
+    },
+    {
+      "dataset": "superuser",
+      "target_median_spread_fraction": 0.1,
+      "calibration_cascades": 32,
+      "calibration_seed_count": 16,
+      "trials": [
+        {
+          "probability": 0.001,
+          "median_spread_fraction": 0.0001558117793705204,
+          "mean_spread_fraction": 0.00016646297522592707,
+          "minimum": 0.0001558117793705204,
+          "maximum": 0.0003262309130570271
+        },
+        {
+          "probability": 0.003,
+          "median_spread_fraction": 0.0001558117793705204,
+          "mean_spread_fraction": 0.00018654808741040823,
+          "minimum": 0.0001558117793705204,
+          "maximum": 0.0006232471174820816
+        },
+        {
+          "probability": 0.01,
+          "median_spread_fraction": 0.0001558117793705204,
+          "mean_spread_fraction": 0.0002887995676223123,
+          "minimum": 0.0001558117793705204,
+          "maximum": 0.0021278046120286696
+        },
+        {
+          "probability": 0.03,
+          "median_spread_fraction": 0.00016068089747584918,
+          "mean_spread_fraction": 0.0013943936974135246,
+          "minimum": 0.0001558117793705204,
+          "maximum": 0.016817933935805548
+        },
+        {
+          "probability": 0.05,
+          "median_spread_fraction": 0.00016555001558117793,
+          "mean_spread_fraction": 0.0055221885712059835,
+          "minimum": 0.0001558117793705204,
+          "maximum": 0.06481770021813649
+        },
+        {
+          "probability": 0.1,
+          "median_spread_fraction": 0.0018064428170769709,
+          "mean_spread_fraction": 0.02026161771579931,
+          "minimum": 0.0001558117793705204,
+          "maximum": 0.1924275475225927
+        }
+      ],
+      "selected_probability": 0.1,
+      "selection_rule": "closest median one-seed spread fraction to 0.10; lower probability breaks ties"
+    },
+    {
+      "dataset": "reddit_hyperlinks_body",
+      "target_median_spread_fraction": 0.1,
+      "calibration_cascades": 32,
+      "calibration_seed_count": 16,
+      "trials": [
+        {
+          "probability": 0.001,
+          "median_spread_fraction": 0.00014954389113204725,
+          "mean_spread_fraction": 0.00015655376102886198,
+          "minimum": 0.00014954389113204725,
+          "maximum": 0.0002570285628832062
+        },
+        {
+          "probability": 0.003,
+          "median_spread_fraction": 0.00014954389113204725,
+          "mean_spread_fraction": 0.00017729129280693885,
+          "minimum": 0.00014954389113204725,
+          "maximum": 0.0005514430985494242
+        },
+        {
+          "probability": 0.01,
+          "median_spread_fraction": 0.0001588903843278002,
+          "mean_spread_fraction": 0.00031719661283086586,
+          "minimum": 0.00014954389113204725,
+          "maximum": 0.0025843053686256915
+        },
+        {
+          "probability": 0.03,
+          "median_spread_fraction": 0.000196276357110812,
+          "mean_spread_fraction": 0.0015442159226858082,
+          "minimum": 0.00014954389113204725,
+          "maximum": 0.021095035142814415
+        },
+        {
+          "probability": 0.05,
+          "median_spread_fraction": 0.0002920779123672798,
+          "mean_spread_fraction": 0.004089382851054284,
+          "minimum": 0.00014954389113204725,
+          "maximum": 0.05840156273366233
+        },
+        {
+          "probability": 0.1,
+          "median_spread_fraction": 0.0019136944818304172,
+          "mean_spread_fraction": 0.014348619522954988,
+          "minimum": 0.00014954389113204725,
+          "maximum": 0.168545311799013
+        }
+      ],
+      "selected_probability": 0.1,
+      "selection_rule": "closest median one-seed spread fraction to 0.10; lower probability breaks ties"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+algorithm,hv_rank,igd_rank
+CEA-FIM-MO-TIC,2.0,3.0
+Degree-Sweep,4.0,4.0
+MO-MSA-v3,3.0,2.0
+MO-MSA-v4,1.0,1.0
+MOEA/D,10.0,10.0
+NSGA-II,7.0,6.0
+NSGA-III,9.0,7.0
+Random,8.0,9.0
+SPEA2,6.0,5.0
+SetMOGWO-MO-TIC,5.0,8.0

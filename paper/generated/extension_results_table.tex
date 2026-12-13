@@ -1,0 +1,33 @@
+\begin{table*}[t]
+\centering
+\caption{三个扩展通信网络上等预算算法的性能（均值$\pm$标准差，30次独立运行）。粗体表示所报告算法中的最佳均值；上标$+$、$-$和$\approx$分别表示相对MO--MSA-v3显著更优、显著更差和无显著差异（配对Wilcoxon检验，Holm校正，$\alpha=0.05$）。表尾平均排名及显著胜/平/负仅在本表六种算法范围内计算。}
+\label{tab:extension_mean_std}
+\scriptsize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{llccc}
+\toprule
+网络 & 算法 & HV$\uparrow$ & IGD$^{+}\downarrow$ & 总时间（s）$\downarrow$ \\
+\midrule
+AskUbuntu & MO--MSA-v3 & \textbf{0.3065 $\pm$ 0.0018} & \textbf{0.0035 $\pm$ 0.0010} & 6.1 $\pm$ 3.6 \\
+ & MOEA/D & 0.2608 $\pm$ 0.0168\textsuperscript{$-$} & 0.0301 $\pm$ 0.0132\textsuperscript{$-$} & 6.3 $\pm$ 3.7 \\
+ & SPEA2 & 0.2680 $\pm$ 0.0104\textsuperscript{$-$} & 0.0254 $\pm$ 0.0076\textsuperscript{$-$} & 5.8 $\pm$ 3.7 \\
+ & NSGA-III & 0.2672 $\pm$ 0.0133\textsuperscript{$-$} & 0.0262 $\pm$ 0.0082\textsuperscript{$-$} & 5.7 $\pm$ 3.6 \\
+ & CEA-FIM-MO-TIC & 0.3042 $\pm$ 0.0021\textsuperscript{$-$} & 0.0053 $\pm$ 0.0014\textsuperscript{$-$} & 8.4 $\pm$ 4.0 \\
+ & SetMOGWO-MO-TIC & 0.2588 $\pm$ 0.0173\textsuperscript{$-$} & 0.0390 $\pm$ 0.0149\textsuperscript{$-$} & 6.1 $\pm$ 3.6 \\
+\midrule
+SuperUser & MO--MSA-v3 & 0.3843 $\pm$ 0.0011 & 0.0026 $\pm$ 0.0006 & 8.1 $\pm$ 4.7 \\
+ & MOEA/D & 0.3338 $\pm$ 0.0171\textsuperscript{$-$} & 0.0301 $\pm$ 0.0104\textsuperscript{$-$} & 9.2 $\pm$ 4.7 \\
+ & SPEA2 & 0.3511 $\pm$ 0.0143\textsuperscript{$-$} & 0.0214 $\pm$ 0.0080\textsuperscript{$-$} & 8.8 $\pm$ 4.8 \\
+ & NSGA-III & 0.3453 $\pm$ 0.0107\textsuperscript{$-$} & 0.0237 $\pm$ 0.0077\textsuperscript{$-$} & 8.9 $\pm$ 5.0 \\
+ & CEA-FIM-MO-TIC & \textbf{0.3851 $\pm$ 0.0009}\textsuperscript{$\approx$} & \textbf{0.0022 $\pm$ 0.0005}\textsuperscript{$\approx$} & 11.4 $\pm$ 4.5 \\
+ & SetMOGWO-MO-TIC & 0.3501 $\pm$ 0.0173\textsuperscript{$-$} & 0.0292 $\pm$ 0.0144\textsuperscript{$-$} & 8.1 $\pm$ 3.8 \\
+\midrule
+Reddit-Hyperlinks & MO--MSA-v3 & \textbf{0.3510 $\pm$ 0.0021} & \textbf{0.0059 $\pm$ 0.0027} & 13.9 $\pm$ 5.4 \\
+ & MOEA/D & 0.2869 $\pm$ 0.0156\textsuperscript{$-$} & 0.0577 $\pm$ 0.0146\textsuperscript{$-$} & 15.5 $\pm$ 7.1 \\
+ & SPEA2 & 0.3074 $\pm$ 0.0115\textsuperscript{$-$} & 0.0400 $\pm$ 0.0093\textsuperscript{$-$} & 14.4 $\pm$ 5.2 \\
+ & NSGA-III & 0.3024 $\pm$ 0.0160\textsuperscript{$-$} & 0.0448 $\pm$ 0.0126\textsuperscript{$-$} & 14.8 $\pm$ 6.9 \\
+ & CEA-FIM-MO-TIC & 0.3340 $\pm$ 0.0032\textsuperscript{$-$} & 0.0207 $\pm$ 0.0033\textsuperscript{$-$} & 16.1 $\pm$ 6.0 \\
+ & SetMOGWO-MO-TIC & 0.3016 $\pm$ 0.0171\textsuperscript{$-$} & 0.0480 $\pm$ 0.0170\textsuperscript{$-$} & 15.8 $\pm$ 6.8 \\
+\bottomrule
+\end{tabular}
+\end{table*}

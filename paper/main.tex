@@ -1,0 +1,678 @@
+\documentclass[fleqn,10pt]{wlscirep}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{multirow}
+\usepackage{mathrsfs}
+\usepackage{amsmath,amssymb,booktabs,tabularx}
+
+\usepackage{amsmath,amssymb,booktabs,tabularx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\usepackage{booktabs,multirow,threeparttable,tabularx}
+\usepackage{amsmath,amssymb}
+
+\usepackage{amsmath,amssymb,booktabs,multirow,threeparttable}
+\usepackage{graphicx,xcolor,tikz,pgfplots}
+\usepackage{placeins}
+\pgfplotsset{compat=1.18}
+
+
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+
+\usepackage[UTF8]{ctex} 
+
+\title{Beyond Spread: Multiobjective Set Search for Cost-Aware Fair Influence Maximization in Temporal Networks超越传播规模：面向时间网络中成本感知公平影响最大化的多目标集合搜索}
+
+\author[1]{RuiZhang}
+
+\author[1,*]{YongqiChang}
+
+\author[1]{QiangLi}
+
+\author[1]{XinchenWang}
+
+\author[2]{XiaowanLi}
+
+\affil[1]{
+	School of Information Engineering and Artificial Intelligence, Lanzhou University of Finance and Economics,
+	Lanzhou,
+    730101,
+	Gansu,
+    China
+}
+
+\affil[2]
+{
+	Qinghai Institute of Technology, 
+	Xining,
+	810016, 
+	Qinghai,
+	China
+}
+\affil[*]{Corresponding author:yongqichang202@gmail.com}
+
+
+\begin{abstract}
+	
+影响最大化旨在选择少量种子节点，以触发大范围的信息级联传播。然而，现有研究通常将时间交互聚合为静态网络，预先固定种子集合规模，或者仅最大化总体传播范围，而未显式考虑不同群体之间的覆盖差异。为此，本文将时间网络中的成本感知公平影响最大化建模为一个三目标优化问题，即同时最大化期望传播规模和群体覆盖公平性，并最小化种子集合规模。针对该问题，本文提出多目标多策略集合搜索算法MO--MSA。该算法直接在可变规模种子集合空间中搜索，综合采用时间--拓扑采样先验、种子规模分层初始化、集合级重组、自适应增加--删除--交换邻域、群体感知修复、稀疏区域领导者选择和持久非支配档案。为保证随机扩散条件下比较的计算公平性与统计可靠性，本文进一步设计唯一候选评价预算和独立高精度验证协议。实验覆盖五个受控时间网络、包含24,759个节点和390,441条有向时间事件的公开MathOverflow网络，以及三个公开有向通信网络。在六个主实验网络上，MO--MSA-v3的超体积和IGD$^{+}$平均排名分别为1.833和2.500；相对七种等预算外部基线，分别取得29次和22次经Holm校正的显著胜出，而显著失利分别为0次和1次。MathOverflow结果进一步表明，MO--MSA与MO--MSA-v4及CEA-FIM-MO-TIC构成统计上不可区分的第一梯队，同时显著优于其余六种等预算基线。消融实验表明，时间先验能够显著改善前沿收敛性和传播规模，群体感知修复则有助于改善Pareto整体折中。上述结果支持MO--MSA在所测时间网络上的总体竞争力，但不意味着其在所有网络和指标上严格最优。
+
+\end{abstract}
+\begin{document}
+
+\flushbottom
+\maketitle
+% * <john.hammersley@gmail.com> 2015-02-09T12:07:31.197Z:
+%
+%  Click the title above to edit the author information and abstract
+%
+
+\thispagestyle{empty}
+
+% =========================================================
+% Section 1: Introduction
+% =========================================================
+
+% =========================================================
+% Section 1: Introduction (revised against Zhao et al., TCSS 2026)
+% =========================================================
+\section{引言（Introduction）}
+\label{sec:introduction}
+
+在现代社会中，信息通过在线社交平台、通信系统和数字协作网络持续影响个体决策与群体行为。
+影响最大化（Influence Maximization, IM）旨在从网络中选择一组具有传播能力的种子节点，
+使信息在给定扩散机制下触达尽可能多的用户
+\cite{domingos2001mining,kempe2003maximizing}。
+该问题广泛存在于病毒式营销、公共卫生宣传、教育资源推广、应急信息发布和内容推荐等场景。
+例如，公共卫生机构需要在有限干预资源下选择少量社区参与者传播疾病预防信息；
+应急管理部门需要借助关键用户将预警及时传递到不同地区；
+企业则希望以较低推广成本覆盖具有不同兴趣和结构位置的潜在用户
+\cite{tsang2019group,rui2025scalablefair,zhao2026aspect}。
+
+经典IM研究主要建立在独立级联和线性阈值模型之上。
+Kempe等证明了标准IM问题的NP难性质，并利用传播函数的单调次模性给出贪心近似保证
+\cite{kempe2003maximizing}。
+随后，CELF延迟贪心和反向影响采样等方法显著降低了传播增益估计的计算成本
+\cite{leskovec2007costeffective,borgs2014maximizing,tang2014influence,tang2015influence}。
+近期研究进一步将社区结构、局部--全局节点信息和进化搜索引入种子选择，
+以适应大规模、复杂或多层网络
+\cite{roy2025memetic,yang2025asynchronous,zhang2026asvea,yang2026lgiea}。
+然而，上述方法大多以总传播规模作为唯一目标，通常预先固定种子数量，
+并将不同时间发生的交互聚合为静态连接。
+这种建模方式难以同时回答三个实际问题：信息能否沿真实时间顺序传播，
+获得额外覆盖需要付出多少种子成本，以及传播收益能否在不同群体之间得到合理分配。
+
+首先，现实网络中的连接并非始终有效，而是在特定时刻发生。
+静态聚合图中存在的路径只有在相邻事件满足时间递增关系时才可用于传播。
+因此，静态高度节点未必是有效的时间种子：其大量交互可能出现得过晚，
+或发生在前驱节点尚未激活之前。
+时间网络研究已经表明，事件顺序和传播窗口会显著改变节点影响力及最优种子集合
+\cite{erkol2020temporal,yanchenko2024review}。
+近期工作还分别研究了演化网络中的群体影响、跨快照的影响持续性以及带时间衰减的扩散模型
+\cite{ma2025manyhands,chang2026persistence,zhang2026temporaldecay}。
+尽管这些研究提高了传播建模的真实性，现有时间IM方法仍主要关注传播规模，
+较少同时处理种子成本和群体公平性。
+
+其次，仅最大化总体传播可能继承甚至放大网络中的结构不均衡。
+当多数群体拥有更多节点、更密集的内部连接或更高的事件活跃度时，
+传播最大化算法倾向于将种子集中在网络核心，
+使少数群体或边缘社区长期处于较低覆盖水平
+\cite{stoica2019fairness,tsang2019group}。
+这一问题推动了公平影响最大化（Fair Influence Maximization, FIM）的发展。
+现有研究从最大最小公平、随机化公平、群体覆盖约束、社会福利和社区公平等角度
+刻画不同群体的传播收益
+\cite{becker2022fairness,razaghi2023group,feng2023fairness,
+zhang2025fairnessconstrained}。
+Rui等进一步利用无偏估计器提高公平IM在大规模网络上的可扩展性
+\cite{rui2025scalablefair}，
+Zhao等则将社区公平扩展到多信息方面的均衡传播
+\cite{zhao2026aspect}。
+这些进展说明公平性已成为IM不可忽略的决策维度，
+但多数模型仍在静态网络和固定种子预算下求解。
+
+再次，固定种子数会掩盖传播收益与实施成本之间的折中。
+在实际干预中，每个种子节点都可能对应招募、培训、激励或沟通成本。
+两个种子集合即使获得相近的传播覆盖，规模更小的集合通常更具实施价值。
+近期多目标研究开始同时考虑传播规模和种子选择成本
+\cite{qu2026hypergraph,bhakta2026namsa}，
+公平IM研究也逐渐采用Pareto前沿呈现传播与群体收益之间的冲突
+\cite{razaghi2023group,srinivas2026fimmoga,zhao2026aspect}。
+然而，现有工作尚未充分解决这样一个交叉问题：
+如何在具有严格时间因果关系的网络中，允许种子规模随解而变化，
+并同时优化传播覆盖、实施成本和群体覆盖公平性。
+
+这一缺口并非简单地在静态IM目标中增加“时间”“成本”和“公平”三个标签。现有方法的直接移植会产生三类结构性失配。其一，静态聚合会把并不满足时间递增条件的路径计入可达性；由静态度、静态边际增益或社区中心性产生的节点排序，因而可能偏向交互发生过晚的节点。其二，固定基数编码将搜索限制在单一成本切片，常规位翻转或定长交叉又缺少跨基数移动的方向性，无法在一次运行中恢复传播--公平--成本三维前沿。其三，种子在群体中的数量均衡并不等价于时间级联后的覆盖均衡；群体标签只能用于候选生成的柔性引导，最终公平性仍必须在满足时间因果关系的随机扩散中评价。再加上Monte Carlo评价昂贵且含噪，重复候选还会使不同算法实际获得的信息预算不一致。因此，真正需要解决的是表示、搜索操作、时间扩散评价和预算核算之间的协同，而不是把若干通用进化算子机械叠加。
+
+为填补这一缺口，本文研究时间网络中的成本感知公平影响最大化问题。
+给定有向时间事件网络、群体划分和种子预算上限，
+本文不预先规定必须使用的种子数量，而是同时最大化期望传播规模和群体覆盖Jain公平指数，
+并最小化实际种子集合规模。
+由于三个目标之间存在内在冲突，本文采用Pareto优化而非固定权重加和，
+从而为不同预算与公平偏好的决策者保留多种非支配方案。
+
+针对该问题，本文提出多目标多策略集合搜索算法MO--MSA。
+MO--MSA并不把拥挤距离、外部档案或局部邻域本身作为独立的新算法部件，而是围绕上述结构性失配建立一套集合空间协同设计：以节点集合而非固定基数染色体表示决策；仅从真实事件次序构造采样先验，不用静态代理替代时间扩散；通过增加、删除和交换分别承担跨成本切片探索与切片内改进；将群体信息限定为有界候选修复，并始终以时间级联后的群体覆盖计算公平目标；最后以规范化集合缓存和唯一候选预算统一各算法实际获得的扩散信息量。
+同时，本文以不同种子集合的实际扩散评价次数作为统一预算，
+并用独立的大样本Monte Carlo级联重新验证最终代表解，
+以减少重复候选和随机搜索偏差对算法比较的影响。
+
+本文最重要的贡献概括如下。
+
+\begin{itemize}
+    \item \textbf{揭示并形式化时间--成本--公平的结构性耦合。}
+    本文说明静态可达性、固定基数搜索和种子层群体均衡不能分别替代时间可行传播、可变干预成本和级联后覆盖公平，并据此将三者统一为一个保持事件方向与时间次序的三目标集合优化问题。该表述使不同成本水平上的传播效率与群体均衡能够在同一Pareto前沿中比较，而不依赖预设权重或固定种子数。
+
+    \item \textbf{面向结构失配的集合搜索与评价协同。}
+    本文提出MO--MSA，以可变基数集合表示为核心，使时间先验、跨基数增删、切片内交换、有界群体修复和持久报告档案分别对应时间误排序、成本切片隔离、群体遗漏和前沿遗忘问题；规范化缓存、唯一候选预算及独立高精度验证进一步保证随机扩散条件下的信息预算可比性。贡献不在于单独发明拥挤距离或档案，而在于使表示、操作和评价共同保持该三目标时间问题的结构语义。
+
+    \item \textbf{带边界说明的实证证据。}
+    本文在五个受控时间网络、公开MathOverflow时间交互网络及三个公开有向通信网络上，
+    与通用多目标优化器、公平IM适配方法、随机搜索和拓扑参照进行比较。
+    实验采用统一的唯一候选预算、独立高精度验证、配对非参数检验和Holm校正；
+    结果表明MO--MSA取得最佳总体HV和IGD$^{+}$平均排名，且消融实验验证了时间先验与群体修复的作用。同时，本文明确报告其在SBM-6-Moderate上的IGD$^{+}$显著落后于MOEA/D、在MathOverflow上与CEA-FIM-MO-TIC无显著差异，因此主张是跨网络前沿质量和预算效率的稳健改善，而非对所有方法的严格支配。
+\end{itemize}
+
+% =========================================================
+% Section 2: Related Work
+% =========================================================
+\section{相关工作（Related Work）}
+\label{sec:related_work}
+
+本节围绕与本文最直接相关的两条研究脉络展开。首先讨论公平性与种子成本如何改变经典影响最大化的优化目标；随后回顾时间网络中的传播建模及进化式种子集合搜索。与一般性的影响最大化方法罗列不同，本文重点比较这些研究在网络表示、决策变量、优化目标和评价预算方面的差异，并据此说明现有方法尚未覆盖的研究空白。
+
+\subsection{公平与成本感知影响最大化}
+\label{subsec:related_fair_cost}
+
+公平影响最大化的核心问题，是避免仅追求总传播规模时所产生的结构性偏置。由于多数群体、网络核心或高活跃社区通常贡献更多边际传播收益，传统方法容易将种子及后续激活集中于这些区域，使弱连接群体在全局覆盖率较高的情况下仍然处于低覆盖状态。近期研究因此逐渐从单一传播目标转向同时刻画传播效率与群体受益差异。
+
+Rui等提出带无偏估计器的可扩展公平影响最大化算法，通过改进公平收益估计降低大规模网络上的采样负担，说明公平约束并不必然以牺牲可扩展性为代价\cite{rui2025scalablefair}。Zhang等研究多群体公平约束下的影响最大化，将不同群体的覆盖要求直接纳入可行性条件，从而为具有明确最低服务标准的应用提供理论与算法支持\cite{zhang2025fairnessconstrained}。这类约束式方法适合公平阈值已经由决策者给定的场景，但当阈值难以预先确定，或者公平性与传播规模之间存在连续折中关系时，单一可行解难以完整展示决策空间。
+
+多目标建模为上述矛盾提供了另一种处理方式。Zhao等将社区公平和信息方面公平同时纳入影响最大化，并利用多目标离散树种算法产生均衡的Pareto解集\cite{zhao2026aspect}。该研究表明，公平并非传播规模之外的附加诊断指标，而可以作为搜索过程中的独立优化维度。然而，其种子预算仍以固定基数给定，网络也未显式保留交互事件的时间顺序。另一方面，Qu等在超图影响最大化中同时考虑传播收益与种子选择成本，使算法能够搜索不同资源水平下的非支配方案\cite{qu2026hypergraph}。该工作强化了成本作为优化目标的必要性，但超边上的扩散机制与按时间排序的成对交互不同，也未直接处理群体覆盖公平。由此可见，公平性与种子成本虽然已分别受到关注，但在时间可行传播条件下对二者进行联合优化仍缺少系统研究。
+
+\subsection{时间网络与进化式种子集合优化}
+\label{subsec:related_temporal_evolutionary}
+
+时间网络中的边只在特定时刻发生，因而静态聚合图上的可达路径不一定对应真实可传播路径。Yanchenko等的综述系统总结了时间网络影响最大化在网络表示、扩散模型和种子选择方面的进展，并指出事件次序、观察窗口与时间分辨率会共同改变节点影响力\cite{yanchenko2024review}。在演化网络场景中，Ma等进一步研究群体协同作用对影响传播的贡献，强调多个节点之间的互补关系会随网络状态变化，单节点静态排序难以稳定识别高质量种子集合\cite{ma2025manyhands}。Chang等将研究目标从最终覆盖扩展到跨时间段的影响持续性，揭示“传播得广”与“保持得久”并非等价目标\cite{chang2026persistence}；Zhang等则结合时间衰减和双网络表示，使近期交互与结构关系在扩散估计中承担不同作用\cite{zhang2026temporaldecay}。这些工作共同证明了显式时间建模的必要性，但通常仍在预设预算下求取单个或少量解，未同时刻画成本和群体公平的Pareto关系。
+
+进化计算为离散、非凸且难以获得精确梯度的种子选择问题提供了灵活的搜索机制。Roy和Pan将社区结构嵌入模因算法，通过全局种子组合与局部改进协同提升大规模网络中的传播质量\cite{roy2025memetic}。Yang等面向多层网络设计异步分布式协同进化方法，将复杂决策空间分解后并行优化，改善了多层种子选择的可扩展性\cite{yang2025asynchronous}。这些研究显示，结构先验、集合级变异和协同搜索能够有效缩小候选空间；但其搜索算子主要针对固定长度编码或特定网络结构，评价次数也常与重复候选和随机模拟次数混合计算，因而难以直接比较不同算法在同等信息预算下的搜索效率。
+
+综合来看，现有研究已经分别推进了群体公平、种子成本、时间扩散以及进化式种子搜索，但尚未形成一个统一框架，在保留事件时间顺序的同时，将传播规模、群体覆盖均衡性与可变种子成本作为相互竞争的目标，并以相同的唯一候选评价预算进行公平比较。本文提出的MO--MSA正是针对这一缺口：它直接在可变基数的种子集合空间中搜索，利用时间--拓扑先验和群体感知操作生成候选解，并通过持久非支配档案保留不同成本水平下的传播--公平折中。
+
+
+% =========================================================
+% Section 3: Problem Formulation (compact revision)
+% =========================================================
+\section{问题定义（Problem Formulation）}
+\label{sec:problem_formulation}
+
+本节定义群体感知的多目标时间影响最大化问题。与在静态网络上按照固定预算选择种子的经典模型不同，本文保留交互事件的方向和发生时间，允许种子集合规模在给定上限内变化，并同时考虑传播范围、干预成本和群体覆盖均衡性。主要符号列于表~\ref{tab:notation_compact}。
+
+\begin{table}[H]
+	\centering
+	\caption{问题定义中的主要符号。}
+	\label{tab:notation_compact}
+	\small
+	\renewcommand{\arraystretch}{1.14}
+	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.29\linewidth}X@{}}
+		\toprule
+		\textbf{符号} & \textbf{含义} \\
+		\midrule
+		$\mathcal{G}_{T}=(V,\mathcal{E}_{T})$ & 有向时间网络及其时间事件集合。 \\
+		$e_{\ell}=(u_{\ell},v_{\ell},t_{\ell},p_{\ell})$ & 从$u_{\ell}$到$v_{\ell}$、发生于$t_{\ell}$且传播概率为$p_{\ell}$的事件。 \\
+		$S,\ B,\ \Omega_B$ & 种子集合、最大允许种子数及可行集合空间。 \\
+		$\tau_v^{(\omega)}(S),\ A_v^{(\omega)}(S)$ & 级联$\omega$中节点$v$的最早激活时间及最终激活指示量。 \\
+		$\sigma_T(S)$ & 种子集合$S$产生的期望时间传播规模。 \\
+		$\mathcal{C}=\{C_1,\ldots,C_K\}$ & 节点集合上的$K$个互不相交群体。 \\
+		$r_k^{(\omega)}(S),\ \mathcal{J}(S)$ & 群体$C_k$的激活率及期望Jain群体均衡指数。 \\
+		$\mathbf{F}(S),\ \mathcal{P}^{*}$ & 三目标向量及Pareto最优种子集合。 \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\subsection{问题描述与基本定义}
+\label{subsec:problem_description}
+
+\paragraph{定义1（有向时间网络）。}
+设$V=\{v_1,\ldots,v_n\}$为节点集合，按时间非递减排列的事件集合为
+\begin{equation}
+	\mathcal{E}_{T}=\{e_{\ell}=(u_{\ell},v_{\ell},t_{\ell},p_{\ell})\}_{\ell=1}^{m},
+	\qquad t_1\leq\cdots\leq t_m,
+\end{equation}
+其中$p_{\ell}\in[0,1]$。事件序列$(e_{\ell_1},\ldots,e_{\ell_q})$只有在相邻事件首尾连接且$t_{\ell_1}<\cdots<t_{\ell_q}$时才构成时间尊重路径。严格时间次序排除了同一时刻的瞬时多跳传播，并使静态聚合图中的可达路径不必然对应真实传播路径。
+
+\paragraph{定义2（种子集合与成本）。}
+种子集合$S\subseteq V$中的节点在扩散开始前被激活。本文不固定$|S|$，而只给定最大允许规模$B$，故可行空间为
+\begin{equation}
+	\Omega_B=\{S\subseteq V\mid 1\leq |S|\leq B\}.
+	\label{eq:feasible_space_compact}
+\end{equation}
+集合基数$|S|$表示直接干预成本。该定义使不同成本水平的种子方案能够在一次优化中共同参与比较。
+
+\paragraph{定义3（群体结构）。}
+节点集合被划分为$\mathcal{C}=\{C_1,\ldots,C_K\}$，其中$C_k\neq\varnothing$、$\bigcup_{k=1}^{K}C_k=V$且$C_i\cap C_j=\varnothing$（$i\neq j$）。群体可以来自结构社区、组织部门或数据提供的类别标签。本文所称公平性仅表示这些给定群体之间的覆盖均衡，不自动构成人口统计意义上的公平保证。
+
+\paragraph{定义4（Pareto支配）。}
+将全部目标统一为最大化形式。对于$S_a,S_b\in\Omega_B$，若$F_j(S_a)\geq F_j(S_b)$对所有目标$j$成立，且至少一个目标严格优于，则称$S_a$支配$S_b$。不存在其他可行解支配的种子集合称为Pareto最优解，所有此类解构成$\mathcal{P}^{*}$。
+
+\subsection{时间独立级联模型}
+\label{subsec:tic_model}
+
+本文采用事件级时间独立级联模型。对于一次随机级联$\omega$，每个事件独立采样$X_{\ell}^{(\omega)}\sim\operatorname{Bernoulli}(p_{\ell})$。令$t_{\min}=\min_{\ell}t_{\ell}$，种子节点的激活时间设为$t_{\min}-\varepsilon$，其中$\varepsilon>0$。随后按照事件时间扫描$\mathcal{E}_{T}$：当$X_{\ell}^{(\omega)}=1$、源节点满足$\tau_{u_{\ell}}^{(\omega)}(S)<t_{\ell}$且目标节点尚未在更早时刻激活时，更新$\tau_{v_{\ell}}^{(\omega)}(S)=t_{\ell}$。因此
+\begin{equation}
+	A_v^{(\omega)}(S)=\mathbb{I}\!\left[\tau_v^{(\omega)}(S)<+\infty\right],
+	\qquad
+	Z^{(\omega)}(S)=\sum_{v\in V}A_v^{(\omega)}(S),
+\end{equation}
+且种子集合的期望传播规模为
+\begin{equation}
+	\sigma_T(S)=\mathbb{E}_{\omega}\!\left[Z^{(\omega)}(S)\right].
+	\label{eq:expected_spread_compact}
+\end{equation}
+同一节点对在不同时间发生的交互被保留为相互独立的传播机会，而不是合并为一条静态边。
+
+对于群体$C_k$，单次级联的激活率定义为
+\begin{equation}
+	r_k^{(\omega)}(S)=\frac{1}{|C_k|}\sum_{v\in C_k}A_v^{(\omega)}(S).
+	\label{eq:group_rate_compact}
+\end{equation}
+本文使用Jain指数衡量群体激活率的整体均衡程度，并对随机级联取期望：
+\begin{equation}
+	\begin{aligned}
+	J^{(\omega)}(S)
+	&=\frac{\left[\sum_{k=1}^{K}r_k^{(\omega)}(S)\right]^2}
+	{K\sum_{k=1}^{K}\left[r_k^{(\omega)}(S)\right]^2},\\
+	\mathcal{J}(S)&=\mathbb{E}_{\omega}\!\left[J^{(\omega)}(S)\right].
+	\end{aligned}
+	\label{eq:expected_jain_compact}
+\end{equation}
+该指标在各群体激活率相等时取1，并随群体间覆盖差异增大而降低。它刻画相对均衡性，而不是最低群体覆盖的硬性保证。
+
+\subsection{多目标问题表述}
+\label{subsec:multiobjective_formulation}
+
+本文同时优化三个相互竞争的目标：提高期望传播规模、降低种子成本以及改善群体覆盖均衡性。完整问题写为
+\begin{equation}
+	\begin{aligned}
+		\text{maximize}\quad
+		&\mathbf{F}(S)=\bigl(\sigma_T(S),-\lvert S\rvert,\mathcal{J}(S)\bigr),\\
+		\text{subject to}\quad
+		&S\in\Omega_B.
+	\end{aligned}
+	\label{eq:multiobjective_problem}
+\end{equation}
+增加种子通常能够扩大传播范围，却会提高干预成本；优先选择核心群体中的高影响节点可能提升$\sigma_T(S)$，但不一定改善$\mathcal{J}(S)$。因此，本文不采用预设权重将三个目标压缩为单一标量，而是寻找
+\begin{equation}
+	\mathcal{P}^{*}=\{S\in\Omega_B\mid \nexists S'\in\Omega_B:\mathbf{F}(S')\succ\mathbf{F}(S)\},
+	\label{eq:pareto_set_compact}
+\end{equation}
+以向决策者提供不同传播--成本--公平折中下的非支配方案。
+
+由于$\sigma_T(S)$和$\mathcal{J}(S)$通常不能解析计算，候选解通过$R$次独立级联估计：
+\begin{equation}
+	\begin{aligned}
+		\widehat{\sigma}_T(S)
+		&=\frac{1}{R}\sum_{\omega=1}^{R}Z^{(\omega)}(S),\\
+		\widehat{\mathcal{J}}(S)
+		&=\frac{1}{R}\sum_{\omega=1}^{R}J^{(\omega)}(S).
+	\end{aligned}
+	\label{eq:mc_estimators_compact}
+\end{equation}
+由此，问题同时具有组合搜索空间巨大、目标评价昂贵且含随机噪声以及真实Pareto前沿未知等特征。下一节据此设计直接作用于可变基数节点集合的MO--MSA。
+
+
+% =========================================================
+% Section 4: Proposed MO-MSA
+% =========================================================
+\section{所提出的MO--MSA方法}
+\label{sec:proposed_method}
+
+针对第~\ref{sec:problem_formulation}节定义的三目标问题，本文提出多目标多策略集合搜索算法（Multiobjective Multi-strategy Set-search Algorithm, MO--MSA）。算法直接以可变基数节点集合表示候选解，通过时间--拓扑先验提高有效节点的采样概率，利用持久非支配档案保存不同成本水平上的折中方案，并以集合交叉、添加、删除和替换操作在组合空间中搜索。与固定长度二进制进化不同，MO--MSA的搜索单位始终是种子集合，因此不会产生重复节点，也能够自然改变干预成本。
+
+表~\ref{tab:design_rationale}给出MO--MSA的设计逻辑。需要强调的是，拥挤距离、非支配档案和局部邻域均为成熟的多目标优化工具；本文不将其单独包装为新颖性。方法贡献在于以问题结构为约束重新组织这些工具，使每类操作都对应一个可验证的失配，并通过时间扩散评价和唯一候选预算闭合搜索过程。
+
+\begin{table}[H]
+    \centering
+    \caption{MO--MSA由问题结构驱动的设计对应关系。}
+    \label{tab:design_rationale}
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\textwidth}{@{}p{0.18\textwidth}p{0.27\textwidth}p{0.29\textwidth}X@{}}
+        \toprule
+        结构性困难 & 直接移植的失配 & MO--MSA的针对性响应 & 可检验边界 \\
+        \midrule
+        时间可行传播 & 静态路径可能违反事件递增次序，静态中心性会高估晚发生交互 & 从有向时间事件构造时间--拓扑采样先验，目标值仍由时间独立级联计算 & Abl-NoTemporal检验先验贡献；不宣称恢复解析边际增益 \\
+        可变种子成本 & 固定基数搜索停留在单一成本切片，无方向位翻转难以形成连续成本前沿 & 规模分层初始化及增加--删除--交换集合邻域分别实现跨切片探索与切片内细化 & 以HV、IGD$^{+}$和种子规模分布共同评价，而非只比较最大传播 \\
+        群体覆盖耦合 & 种子数量均衡不保证级联后覆盖均衡，硬性修复可能损伤传播 & 群体信息仅用于概率有界的候选修复；Jain公平性始终由时间级联后的群体激活率计算 & Abl-NoGroupRepair检验整体前沿效应；不将结构群体解释为人口统计公平 \\
+        昂贵随机评价 & 重复集合和不同重采样次数造成隐性预算差异，噪声可能改变支配关系 & 规范化集合缓存、唯一候选评价上限、持久报告档案和独立高精度验证 & 统一扩散信息预算并报告显著性；不声称有限样本前沿等于真实前沿 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{总体框架}
+\label{subsec:framework_compact}
+
+MO--MSA的执行流程可归纳为三个阶段，如图~\ref{fig:momsa_framework}所示。第一阶段完成时间--拓扑先验构造、成本分层初始化和搜索状态建立；第二阶段在持久内部档案引导下循环执行集合级候选生成、群体修复、缓存评价和环境选择；第三阶段在唯一候选评价预算耗尽后，从全部缓存集合重建报告档案，并对代表性方案进行独立Monte Carlo验证。内部档案只服务于搜索引导，报告档案则用于形成最终可报告的非支配解集，二者在功能和数据来源上严格区分。
+
+\begin{figure*}[t]
+	\centering
+	\includegraphics[width=\textwidth]{figures/momsa_framework_detailed.pdf}
+	\caption{MO--MSA的总体框架。阶段I从有向时间事件和群体划分计算时间--拓扑先验，生成覆盖不同成本水平的初始种群，并通过搜索级联评价建立种群、内部档案和唯一候选缓存。阶段II从当前种群选择父代、从内部档案选择稀疏区域领导者，经集合交叉、自适应添加--删除--替换和有界群体修复生成候选；重复集合复用缓存，新的唯一集合才消耗一次评价预算。阶段III在预算耗尽后由全部缓存集合重建报告档案，选择代表解并使用独立随机种子和更多级联进行高精度验证，最终输出传播规模、种子成本和群体公平性之间的验证Pareto解集。}
+	\label{fig:momsa_framework}
+\end{figure*}
+
+\subsection{时间--拓扑先验与分层初始化}
+\label{subsec:prior_initialization_compact}
+
+时间网络中，较早发生的高概率出事件通常保留更多后续传播机会。设$t_{\min}$和$t_{\max}$为事件时间边界，节点$v$的时间--拓扑得分定义为
+\begin{equation}
+	\begin{aligned}
+	w_{\ell}
+	&=0.25+0.75\left(
+	1-\frac{t_{\ell}-t_{\min}}
+	{\max\{t_{\max}-t_{\min},1\}}
+	\right),\\
+	q(v)
+	&=\epsilon+\sum_{\ell:\,u_{\ell}=v}
+	\max\!\left\{p_{\ell},10^{-6}\right\}w_{\ell}.
+	\end{aligned}
+	\label{eq:temporal_score}
+\end{equation}
+其中$w_{\ell}\in[0.25,1]$为事件的时间衰减权重，$\epsilon=10^{-9}$保证所有节点均具有非零采样机会。节点采样概率为$\pi(v)=q(v)/\sum_{u\in V}q(u)$。该先验只影响候选生成，目标值仍由时间独立级联模拟计算，因而不会用启发式得分替代真实传播评价。
+
+设种群规模为$P$，第$i$个初始解的目标基数为
+\begin{equation}
+	k_i=\min\!\left\{B,1+\left\lfloor\frac{iB}{P}\right\rfloor\right\},
+	\qquad i=0,\ldots,P-1.
+	\label{eq:init_cardinality_compact}
+\end{equation}
+算法在不同个体间混合三种初始化方式：按$\pi(v)$进行时间先验采样、在全体节点上均匀采样，以及先从不同群体选择代表节点后再补足集合。规模分层避免初始种群集中于单一成本区域，混合采样则在利用时间结构与保持搜索多样性之间形成平衡。
+
+\subsection{档案引导的集合搜索}
+\label{subsec:archive_set_search_compact}
+
+初始候选完成评价后，算法提取非支配解构造内部档案$\mathcal{A}$。每轮环境选择结束后，将当前种群与旧档案合并，删除重复及受支配集合；若档案超过容量，则优先保留拥挤距离较大的解。领导者并非从档案中均匀抽取，而是依据目标空间网格密度与拥挤距离赋权：稀疏单元和边界区域中的解具有更高选择概率，从而抑制搜索过早集中于Pareto前沿的局部区域。
+
+给定父代$S_p$和领导者$S_l$，先保留二者的公共节点$C=S_p\cap S_l$，再从并集$U=S_p\cup S_l$中补充节点。后代目标规模在$|S_p|$与$|S_l|$之间随机选取；若并集不足，则按$\pi(v)$从未选节点中继续采样。随后执行一次集合邻域操作。令$U_e$为当前唯一候选数、$U_{\max}$为评价上限，并定义搜索进度$\rho=\min\{1,U_e/U_{\max}\}$。搜索早期以较高概率执行添加或删除，以探索不同成本水平；随着$\rho$增大，算法逐渐偏向替换操作，即优先移除$q(v)$较低的种子并按$\pi(v)$加入新节点，从而在保持集合规模的同时细化节点组合。
+
+该设计同时利用了父代的当前搜索信息和档案中的历史非支配信息。公共节点继承保留两个解共享的稳定结构，基数变化负责跨成本区域探索，替换操作则在固定成本切片内改进传播与公平折中。
+
+\subsection{群体修复与环境选择}
+\label{subsec:repair_selection_compact}
+
+为降低搜索长期忽略弱表示群体的风险，后代以概率$p_{\mathrm{r}}=0.35$触发一次有界群体感知修复。设$M(S)=\{k\mid S\cap C_k=\varnothing\}$。当$M(S)$非空时，从其中随机选取一个群体，并依据该群体内部的$q(v)$加入节点；若$|S|=B$，则先从拥有多个种子的群体中优先删除低得分节点，再完成跨群体替换。该操作仅提供种子表示上的柔性引导，并不把“每个群体均有种子”等同于最终传播公平。
+
+所有后代均经过$1\leq|S|\leq B$的可行性检查。父代与后代合并后，采用非支配排序和拥挤距离选出下一代，并同步更新内部档案。候选集合以规范化节点集作为缓存键：首次出现的集合消耗一次扩散评价，重复集合直接复用已有目标值。因而算法预算由唯一候选评价次数而不是候选提议次数定义，避免不同重复率给算法带来隐性计算优势。
+
+\subsection{报告档案与算法流程}
+\label{subsec:report_algorithm_compact}
+
+搜索结束后，MO--MSA从缓存中的全部已评价集合重新提取非支配解，构造与内部搜索档案相分离的报告档案。随后在目标空间中选取代表性方案，并使用独立随机种子和更多级联重新估计传播规模与群体均衡性。该步骤降低搜索阶段Monte Carlo噪声对最终结果的影响，但不改变有限评价预算下已经完成的搜索。
+
+算法~\ref{alg:momsa_v3}给出了完整流程。其主要计算开销来自扩散评价：若唯一候选预算为$U_{\max}$、每个候选使用$R_s$次级联且事件数为$m$，则扩散部分的时间复杂度为$O(U_{\max}R_sm)$；非支配排序和档案维护的开销取决于种群及档案规模，通常低于重复处理时间事件的成本。
+
+\begin{algorithm}[t]
+	\caption{MO--MSA的档案引导集合搜索}
+	\label{alg:momsa_v3}
+	\begin{algorithmic}[1]
+		\Require 时间网络$\mathcal{G}_T$，群体$\mathcal{C}$，最大基数$B$，种群规模$P$，唯一评价上限$U_{\max}$
+		\Ensure 经独立验证的非支配种子集合
+		\State 由式~\eqref{eq:temporal_score}计算$q(v)$和$\pi(v)$
+		\State 生成规模分层的初始种群$\mathcal{P}$并评价唯一集合
+		\State 从$\mathcal{P}$构造内部非支配档案$\mathcal{A}$
+		\While{$U_e<U_{\max}$且未达到提议上限}
+			\State 从$\mathcal{P}$选择父代，从$\mathcal{A}$选择稀疏区域领导者
+			\State 通过公共节点继承与并集补充生成后代
+			\State 按搜索进度执行添加、删除或替换
+			\State 以概率$p_{\mathrm r}$执行群体感知修复
+			\State 修复基数并利用缓存评价新的唯一集合
+			\State 对父代和后代执行非支配环境选择
+			\State 更新内部档案$\mathcal{A}$
+		\EndWhile
+		\State 从全部缓存集合重建报告档案
+		\State 独立验证代表性非支配解并返回结果
+	\end{algorithmic}
+\end{algorithm}
+
+% =========================================================
+% Section 5: Experimental Design
+% =========================================================
+
+% =========================================================
+% Section 5: Experiments and Results (combined revision)
+% =========================================================
+\section{实验与结果（Experiments and Results）}
+\label{sec:experimental_results}
+\label{sec:experimental_design}
+\label{sec:computational_analysis}
+
+本节按照统一的时间扩散模型和计算预算评价MO--MSA。实验数据由两部分组成：六个网络用于主实验和机制分析，另外三个公开有向通信网络用于事后扩展稳健性验证，共计九个网络。所有结论均以30次独立运行和独立Monte Carlo验证为基础，主实验结论与扩展验证证据分别报告，避免将事后选择的通信网络表述为预先登记的主实验数据。
+
+\subsection{实验设置}
+\label{subsec:experimental_setting_compact}
+
+\paragraph{数据集。}
+主实验包含五个受控时间网络和一个公开的真实MathOverflow交互网络。五个受控网络分别刻画群体规模均衡、显著不均衡、时间异质、中度不均衡和极端不均衡结构。MathOverflow保留官方档案中的全部非自环有向时间事件，不截断节点；在完整加权聚合图上执行确定性Louvain社区检测，将六个最大社区分别保留，其余社区合并为Other，从而得到七个结构群体。该设置用于评价算法在万级节点、长时间跨度和真实交互异质性下的表现，属于离线、全观测网络实验。扩展验证使用AskUbuntu、SuperUser和Reddit-Hyperlinks三个公开有向通信网络；这些网络以前$20\%$事件确定活跃节点并构造Louvain结构社区，其余$80\%$事件用于扩散评价。表~\ref{tab:datasets_compact}列出全部九个网络。本文的公平性仅表示给定结构群体之间的覆盖均衡，不代表人口统计公平。
+
+\begin{table*}[t]
+	\centering
+	\caption{实验网络的统计特征。}
+	\label{tab:datasets_compact}
+	\small
+	\setlength{\tabcolsep}{4.2pt}
+	\begin{tabular}{llrrrrl}
+		\toprule
+		类别 & 网络 & 节点数$n$ & 事件数$m$ & 群体数$K$ & 群体规模范围 & 结构特征 \\
+		\midrule
+		主实验 & SBM-4-Balanced    & 1,000 & 8,699   & 4  & 250--250   & 完全均衡 \\
+		主实验 & SBM-4-Imbalanced  & 1,000 & 13,657  & 4  & 25--700    & 显著不均衡 \\
+		主实验 & SBM-6-Temporal    & 870   & 5,445   & 6  & 30--300    & 时间与群体异质 \\
+		主实验 & SBM-6-Moderate    & 880   & 6,585   & 6  & 30--420    & 中度不均衡 \\
+		主实验 & SBM-6-Extreme     & 900   & 11,628  & 6  & 2--700     & 含极小群体 \\
+		主实验 & MathOverflow       & 24,759& 390,441 & 7  & 2,056--5,919 & 真实问答交互 \\
+		扩展验证 & AskUbuntu        & 4,556 & 30,067  & 7  & 345--914   & 问答交互 \\
+		扩展验证 & SuperUser        & 6,418 & 56,413  & 7  & 298--1,568 & 技术社区 \\
+		扩展验证 & Reddit-Hyperlinks& 6,687 & 129,833 & 7  & 214--3,496 & 高异质超链接 \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
+
+\paragraph{比较方法与参数。}
+基线包括MOEA/D、SPEA2、NSGA-III和NSGA-II四种通用多目标优化器，以及适配到当前三目标时间扩散模型的CEA-FIM-MO-TIC和SetMOGWO-MO-TIC。Random用于衡量预算受限随机搜索，Degree-Sweep依次评价时间出度排序的前$k$个节点。MO--MSA-v4作为内部搜索变体参与描述性比较，主要结论以MO--MSA-v3为准。Degree-Sweep只评价$B=20$个确定性集合，因而不进入等预算显著性胜负统计。
+
+所有等预算算法使用相同的种群规模和唯一候选评价上限。候选缓存保证同一节点集合只消耗一次扩散评价；搜索与最终报告采用不同随机种子。主要设置列于表~\ref{tab:protocol_compact}。
+
+传播概率采用算法无关的预校准程序。对MathOverflow，在候选集合$\{0.001,0.003,0.01,0.03,0.05,0.1\}$中，以16个按活跃度分层的单种子和32次级联估计中位传播比例，并选择最接近$10\%$目标的候选值。最终选择$p=0.1$，但其单种子中位传播比例为$0.3656\%$，且$p=0.1$位于候选网格上边界。因此，该过程应解释为在预设网格内选择最接近目标的传播概率，而不是成功将传播率校准到$10\%$。这一边界现象不影响$p=0.1$条件下的算法比较有效性，但限制了结论向其他传播强度的外推。
+
+\begin{table}[t]
+	\centering
+	\caption{统一实验参数。}
+	\label{tab:protocol_compact}
+	\small
+	\begin{tabular}{lc@{\hspace{10mm}}lc}
+		\toprule
+		参数 & 设置 & 参数 & 设置 \\
+		\midrule
+		独立运行次数 & 30 & 最大种子数$B$ & 20 \\
+		种群规模$P$ & 21 & 唯一评价预算$U$ & 336 \\
+		搜索级联数$R_s$ & 64 & 验证级联数$R_v$ & 1,024 \\
+		档案容量 & 100 & 代表解上限 & 20 \\
+		显著性水平 & 0.05 & HV参考点 & $(1.1,1.1,1.1)$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\paragraph{评价指标。}
+对每个非支配解采用
+\begin{equation}
+	\mathbf f_{\mathrm{norm}}(S)=
+	\biggl(\frac{\sigma_T(S)}{n},\ 1-\frac{|S|}{B},\ \mathcal{J}(S)\biggr)
+	\label{eq:normalized_objectives_compact}
+\end{equation}
+统一三个最大化目标的尺度。Hypervolume（HV）同时度量前沿的收敛性与覆盖范围，数值越大越好；IGD$^{+}$以同一网络上全部算法、全部运行合并形成的经验非支配前沿为参照，数值越小越好。算法间采用配对Wilcoxon符号秩检验，并在每个网络和指标内进行Holm校正。跨网络结果使用数据集内排名汇总，避免直接平均不可比的原始HV。
+
+为刻画传播效用与公平性之间的实际权衡，进一步报告公平代价（price of fairness, POF）和传播代价（price of influence, POI）。对一次运行得到的验证前沿，令$S_I$为传播规模最大的解，$S_F$为Jain公平性最大的解，则
+\begin{equation}
+	\mathrm{POF}=\frac{\sigma_T(S_I)-\sigma_T(S_F)}{\sigma_T(S_I)},\qquad
+	\mathrm{POI}=\frac{\mathcal{J}(S_F)-\mathcal{J}(S_I)}{\mathcal{J}(S_F)}.
+	\label{eq:pof_poi}
+\end{equation}
+两项指标均在每次独立运行内计算后再取平均。较小值表示从一个单目标极端移动到另一个极端时损失较小，但不能脱离前沿质量单独解释：退化或覆盖不足的前沿也可能产生较小的POF/POI。因此，本文将其与HV、IGD$^{+}$和三维前沿联合分析。
+
+\subsection{关键组件消融}
+\label{subsec:ablation_compact}
+
+参考完整MO--MSA-v3，构造移除时间先验的Abl-NoTemporal和移除群体修复的Abl-NoGroupRepair。三个版本在SBM-6-Temporal上独立运行30次；消融协议使用320个唯一候选、16次搜索级联和256次独立验证级联，其数值只在本实验内部比较。
+
+\begin{table*}[t]
+	\centering
+	\caption{MO--MSA关键组件的消融结果。}
+	\label{tab:ablation_results}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{lcccccc}
+		\toprule
+		算法 & HV$\uparrow$ & IGD$^{+}\downarrow$ & Spacing$\downarrow$ & 传播规模$\uparrow$ & 平均种子数 & Jain指数$\uparrow$ \\
+		\midrule
+		\textbf{MO--MSA-v3} & \textbf{0.5807} & \textbf{0.0726} & 0.0820 & \textbf{20.0580} & 9.560 & 0.6086 \\
+		Abl-NoTemporal & 0.5588 & 0.0821 & \textbf{0.0821} & 18.7558 & 9.407 & \textbf{0.6108} \\
+		Abl-NoGroupRepair & 0.5687 & 0.0803 & 0.0831 & 19.7464 & 9.490 & 0.5907 \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
+
+HV和IGD$^{+}$的Friedman检验分别得到$\chi_F^2=9.80$（$p=0.00745$）和$\chi_F^2=7.80$（$p=0.02024$）。移除时间先验后，HV显著下降、IGD$^{+}$显著增大，相对完整版本的Holm校正后$p$值分别为$2.12\times10^{-4}$和$8.50\times10^{-4}$；平均传播规模同时下降约$6.5\%$。这说明时间先验提高了有限评价预算命中高潜力时间节点组合的概率。
+
+移除群体修复后，HV降至0.5687（校正后$p=0.0442$），平均Jain指数由0.6086降至0.5907；但Jain指数和IGD$^{+}$差异在多重校正后未达到0.05水平。因此，现有证据支持群体修复改善三目标整体折中并呈现公平性增益趋势，但不足以声称其在所有运行中均显著提高单一公平指标。三个版本的平均种子数接近，排除了完整版本仅依靠更多种子获得优势的解释。
+
+\subsection{多目标算法比较}
+\label{subsec:comparison_compact}
+
+图~\ref{fig:pareto_fronts_main}首先给出六个主实验网络上的验证Pareto前沿。为了保持图形可辨识性，展示MO--MSA-v3及四类代表性基线，并对每个算法聚合30次运行后进行确定性等距抽样；所有点仍来自独立的1,024次级联验证，而非搜索阶段的适应度估计。三个坐标分别对应传播覆盖率、Jain公平性和成本收益$1-|S|/B$，因而越靠近三个坐标的高值区域越有利。
+
+\begin{figure*}[t]
+	\centering
+	\includegraphics[width=0.90\textwidth]{figures/pareto_fronts_main.pdf}
+	\caption{六个主实验网络上的验证Pareto前沿。（a）SBM-4-Balanced；（b）SBM-4-Imbalanced；（c）SBM-6-Temporal；（d）SBM-6-Moderate；（e）SBM-6-Extreme；（f）MathOverflow。每种算法最多显示240个确定性抽样点，坐标方向均为越大越优。}
+	\label{fig:pareto_fronts_main}
+\end{figure*}
+
+MO--MSA-v3在均衡网络上形成紧凑且靠近高值区域的点集，在不均衡和时间异质网络上则覆盖更多成本层级，并延伸到高传播与高公平的折中区域。该现象与集合级增删、交换和群体修复算子的设计一致：算法并非只在固定种子数的二维截面内搜索，而是在不同成本切片之间维持非支配解。在MathOverflow上，MO--MSA-v3、MO--MSA-v4与CEA-FIM-MO-TIC的前沿高度接近；三者的HV与IGD$^{+}$差异经Holm校正后均不显著。与CEA-FIM-MO-TIC相比，MO--MSA-v3以更少的平均候选提案和约$42.7\%$更短的搜索时间获得相当的前沿质量，说明其优势更适合解释为评价预算利用效率和低成本区域覆盖，而非对第一梯队方法的严格支配。
+
+表~\ref{tab:comprehensive_mean_std}报告六种代表性等预算算法的逐网络均值、标准差和校正后显著性方向。与只标粗体最优值相比，上标符号同时给出效应方向与统计判定：$+$表示该基线显著优于MO--MSA-v3，$-$表示显著劣于MO--MSA-v3，$\approx$表示未检出显著差异。该编码避免将很小的均值差异误判为稳定优势。
+
+\input{generated/comprehensive_results_table.tex}
+\FloatBarrier
+
+从逐网络结果看，MO--MSA-v3的优势并不是“每个单元格均取得最优均值”，而是三目标前沿质量在不同拓扑上的稳定领先。其HV在SBM-4-Balanced、SBM-4-Imbalanced、SBM-6-Temporal和SBM-6-Extreme上取得最高均值；在SBM-6-Moderate及MathOverflow上虽分别略低于MOEA/D和CEA-FIM-MO-TIC，但差异均不显著。因此，按统计第一梯队而非小数点后的均值次序判断，MO--MSA-v3在六个网络的HV上均未被显著超越。IGD$^{+}$呈现更有区分度的结果：MO--MSA-v3在SBM-4-Balanced和MathOverflow上取得最低均值，在另外三个网络上与最低值方法无显著差异，仅在SBM-6-Moderate上显著落后MOEA/D。表尾汇总进一步表明，在表中六种算法范围内，MO--MSA-v3的HV和IGD$^{+}$平均排名分别为1.333和2.167；相对五种基线的30个逐网络比较，显著胜/平/负分别为20/10/0和15/14/1。其平均时间为27.6秒，与最快基线的27.3秒处于同一量级。由此，更准确的结论是：MO--MSA显著提高了三目标前沿的覆盖广度和跨网络稳健性，并以近似相同的计算成本保持较强收敛性，而不是在所有网络上严格支配MOEA/D。
+
+表~\ref{tab:rank_summary_compact}汇总六个主实验网络和三个扩展验证网络上的平均排名。替换真实网络后，MO--MSA-v3在主实验中的HV和IGD$^{+}$平均排名分别为1.833和2.500，均为所有方法中的最佳总体结果；在扩展验证网络上两项平均排名均为2.000。MO--MSA-v4同样具有竞争力，其主实验平均排名为2.000和2.667；v3与v4在六个网络、两个指标上的12个直接比较均不显著，因此二者应视为同一框架下的搜索变体，而不是具有确定等级关系的两种方法。
+
+\begin{table*}[t]
+	\centering
+	\caption{主实验网络和扩展验证网络上的平均性能排名（越小越好）。}
+	\label{tab:rank_summary_compact}
+	\small
+	\begin{tabular}{lcccc}
+		\toprule
+		& \multicolumn{2}{c}{六个主实验网络} & \multicolumn{2}{c}{三个扩展验证网络} \\
+		\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+		算法 & HV & IGD$^{+}$ & HV & IGD$^{+}$ \\
+		\midrule
+		\textbf{MO--MSA-v3} & \textbf{1.833} & \textbf{2.500} & \textbf{2.000} & \textbf{2.000} \\
+		MO--MSA-v4 & 2.000 & 2.667 & 3.000 & 3.000 \\
+		MOEA/D & 5.333 & 3.500 & 9.667 & 9.000 \\
+		SPEA2 & 5.500 & 5.333 & 5.000 & 5.000 \\
+		NSGA-III & 5.667 & 5.000 & 7.333 & 6.667 \\
+		NSGA-II & 5.500 & 5.667 & 6.667 & 6.333 \\
+		CEA-FIM-MO-TIC & 7.167 & 7.500 & 3.333 & 3.000 \\
+		SetMOGWO-MO-TIC & 7.167 & 7.333 & 8.000 & 9.000 \\
+		Random & 7.333 & 6.500 & 8.333 & 9.000 \\
+		Degree-Sweep$^{\dagger}$ & 7.500 & 9.000 & 1.667 & 2.000 \\
+		\bottomrule
+	\end{tabular}
+	\vspace{1mm}
+	\parbox{0.94\textwidth}{\footnotesize $^{\dagger}$Degree-Sweep仅评价20个确定性前缀解，不属于等预算优化器。}
+\end{table*}
+
+在六个主实验网络上，MO--MSA-v3相对七种等预算外部基线形成42个配对比较。HV获得29个显著胜出、0个显著失利和13个不显著比较；IGD$^{+}$获得22个显著胜出、1个显著失利和19个不显著比较。优势在SBM-4-Imbalanced、SBM-6-Temporal、SBM-6-Extreme和MathOverflow上尤其明显。在MathOverflow上，MO--MSA-v3相对MOEA/D、SPEA2、NSGA-III、NSGA-II、Random和SetMOGWO-MO-TIC的两项指标均在30次配对中全部胜出，Holm校正后$p=8.38\times10^{-8}$；相对CEA-FIM-MO-TIC则均未检出显著差异。该结果支持MO--MSA在万级真实网络上的稳定竞争力，但不支持其显著优于所有领域基线的表述。
+
+图~\ref{fig:pof_poi_main}从极端解之间的相对损失补充解释上述前沿。跨六个网络等权平均后，MO--MSA-v3的POF和POI分别为0.2160和0.1996；MOEA/D分别为0.1667和0.1572，SPEA2分别为0.2211和0.2255。MOEA/D的代价值较小，但其在多个网络上的HV和IGD$^{+}$并未相应占优，说明较小代价部分来自较窄的经验前沿，而不必然意味着更好的公平--传播协调。相反，MO--MSA-v3在不均衡网络上识别出距离更远的高传播端与高公平端，使决策者能够观察到更完整的政策交换区间。POF/POI因此验证了算法的前沿覆盖能力，同时也明确指出：若应用偏好要求极小的目标间损失，仍应从档案中按偏好选择具体解，而不能仅依据HV决定部署方案。
+
+\begin{figure*}[t]
+	\centering
+	\includegraphics[width=0.96\textwidth]{figures/pof_poi_main.pdf}
+	\caption{不同算法在六个主实验网络上的平均公平代价（POF）和传播代价（POI）。（a）从最大传播解转向最大公平解时的相对传播损失；（b）从最大公平解转向最大传播解时的相对公平损失。数值由每次运行的独立验证前沿计算后取30次平均。}
+	\label{fig:pof_poi_main}
+\end{figure*}
+
+表~\ref{tab:extension_mean_std}进一步给出三个扩展验证网络上的逐网络结果，补足主实验表~\ref{tab:comprehensive_mean_std}未包含的AskUbuntu、SuperUser和Reddit-Hyperlinks。MO--MSA-v3相对七种等预算优化器的HV和IGD$^{+}$均取得20个显著胜出、0个显著失利和1个不显著比较。它在Reddit-Hyperlinks上同时获得最优HV（0.35105）和IGD$^{+}$（0.00592）；在AskUbuntu和SuperUser上，低成本Degree-Sweep表现突出，说明时间出度在部分通信拓扑中已能提供强基线。因而扩展实验支持MO--MSA具有较优跨拓扑稳定性，而不支持其在每个网络上绝对最优的表述。
+
+\input{generated/extension_results_table.tex}
+
+MO--MSA-v3在三个通信网络上的平均运行时间为9.39秒/次，与MO--MSA-v4、NSGA-II、SPEA2和NSGA-III的9.19--9.78秒处于同一量级，并低于MOEA/D的10.29秒和CEA-FIM-MO-TIC的11.97秒。因此，其前沿质量优势并非通过显著增加墙钟时间获得。Degree-Sweep平均仅需3.13秒，但其评价数量只有等预算优化器的约$6\%$，不能据此解释为同等计算量下更高效。
+
+\FloatBarrier
+\subsection{计算复杂度}
+\label{subsec:complexity_analysis}
+
+设$n$为节点数、$m$为时间事件数、$K$为群体数、$U$为唯一候选预算，$R_s$和$R_v$分别为搜索与验证级联次数，$Q$为最终验证解数。事件排序和先验计算需要$O(m\log m+m+n)$时间。若一次级联扫描事件的平均松弛轮数为$\bar\ell$，则算法主要开销可写为
+\begin{equation}
+	T=O\!\left(UR_s[\bar\ell_s(m+n)+Kn]+QR_v[\bar\ell_v(m+n)+Kn]\right),
+	\label{eq:complexity_compact}
+\end{equation}
+另有种群与档案的非支配排序开销$O(M(A+P)^2U/P)$。在本文的固定小规模种群和档案下，Monte Carlo时间扩散占主导。候选缓存及GPU事件状态的空间开销为$O((U+P+A)n+R_{\max}(m+n))$。GPU仅沿独立级联维度并行，不改变事件次序或激活条件。
+
+综合结果表明，MO--MSA的优势来自相互配合的三个机制：时间先验减少无效候选，集合算子在成本维度和节点组合之间直接移动，持久档案与稀疏领导者维持前沿覆盖。消融结果为时间先验提供了直接显著性证据，并表明群体修复主要改善整体Pareto折中。与此同时，经验参考前沿、有限Monte Carlo抽样以及结构社区标签限制了结论外推范围；这些限制将在下一节进一步讨论。
+
+
+% =========================================================
+% Section 6: Discussion and Future Work (compact revision)
+% =========================================================
+\section{讨论与未来工作（Discussion and Future Work）}
+\label{sec:discussion}
+
+\subsection{主要发现与方法意义}
+
+本文将时间网络中的影响最大化表述为传播规模、种子成本和群体覆盖均衡性之间的三目标优化问题，并提出直接作用于可变基数节点集合的MO--MSA。与固定预算或静态图方法不同，该框架保留事件先后关系，并输出一组从低成本到高覆盖、从传播效率到群体均衡的Pareto方案，使决策者能够依据实际资源与公平偏好选择种子集合，而不必预先设定三个目标的权重。
+
+实验表明，MO--MSA-v3在六个主实验网络上的HV和IGD$^{+}$平均排名分别为1.833和2.500，在三个通信网络上的两项平均排名均为2.000。相对于等预算优化器，其优势在群体规模不均衡、时间活动异质和万级MathOverflow网络上更明显，同时运行时间与通用多目标基线处于同一量级。在MathOverflow上，MO--MSA-v3、MO--MSA-v4和CEA-FIM-MO-TIC构成统计上不可区分的第一梯队；这一结果支持MO--MSA具有稳定的总体竞争力，但不意味着其在所有网络上严格最优。Degree-Sweep在AskUbuntu和SuperUser上的较强表现进一步说明，当时间出度与传播能力高度一致时，简单启发式仍可能具有良好成本效益。
+
+MO--MSA的性能来自多个机制的协同作用。时间--拓扑先验将有限评价预算优先分配给具有较早、高概率出事件的节点，是消融实验中证据最充分的组件；集合交叉及添加、删除、替换操作分别承担组合继承、成本探索和局部改进；持久档案与稀疏领导者维持不同目标区域中的解。群体修复显著改善了HV，并使Jain指数呈上升趋势，但其作用应解释为对整体Pareto折中的柔性引导，而不是最低群体覆盖的确定性保证。
+
+\subsection{解释边界与实际启示}
+
+本文的公平目标度量给定结构群体之间的相对覆盖均衡。MathOverflow及三个扩展网络的群体均由网络结构推断，不对应经过验证的受保护属性。较高Jain指数既不保证所有群体获得较高绝对覆盖，也不能在缺乏真实属性标签时解释为人口统计公平。MathOverflow代表解的Jain指数接近0.993，说明该指标在此网络上存在明显天花板效应；因此，实际部署仍应同时检查最弱群体覆盖、群体覆盖差距以及种子选择可能产生的领域风险。类似地，经验参考前沿由参与比较的算法共同构造，搜索阶段的有限Monte Carlo级联仍包含估计噪声；独立高精度验证能够降低选择偏差，但不能证明已经获得真实Pareto前沿。
+
+从应用角度看，非支配解集比单一“最优”种子集合提供了更直接的决策支持。低成本边界适合资源紧张的早期干预，高覆盖边界适合应急传播，而前沿中部的膝点通常提供更均衡的传播--成本--公平折中。本文在公开通信网络上的结果说明该框架可以迁移到不同规模和方向性的事件网络，但这些补充实验属于协议确定后的稳健性分析，尚不能替代在全新领域数据上的独立确认。
+
+\subsection{未来工作}
+
+后续研究首先应扩展到持续到达事件的动态或在线影响最大化，使时间先验、种子集合和Pareto档案能够随网络演化增量更新。其次，可将统一种子成本推广为节点特异成本、分阶段预算和资源容量约束，以适应真实干预中不同用户招募代价不相等的情况。公平建模还需要支持重叠群体、软成员关系和不确定群体标签，并将Jain均衡性与最低覆盖约束或稳健福利目标结合。
+
+在计算层面，可进一步采用多保真扩散估计和不确定性感知的档案更新：搜索早期使用低成本近似筛选候选，在前沿附近分配更多模拟预算，并利用置信区间降低噪声支配错误。MathOverflow将真实网络规模提高到$2.48\times10^4$个节点，但尚不足以单独支撑$10^5$--$10^6$级可扩展性主张；后续仍需报告更大公开时间网络上的规模--时间、规模--显存和质量保持曲线。还应扩展传播概率候选区间并开展概率敏感性分析，检验$p=0.1$上边界选择下的结论是否稳定。最后，应在未参与模型设计和参数选择的独立时间网络上开展确认性评估，同时补充对规模分层、领导者选择和集合算子的逐组件消融。上述扩展将有助于把MO--MSA从离线实验框架推进为可解释、可审计且适用于实际资源配置的公平传播决策工具。
+
+\section{Declarations}
+
+\begin{itemize}
+	\item Funding: This research received no external funding.
+	\item Competing Interests: The authors declare no competing interests.
+	\item Ethics Approval and Consent to Participate: Not applicable.
+	\item Consent for Publication: Not applicable.
+	\item \textbf{Data Availability:} The five controlled temporal SBM networks used in the main experiments were generated synthetically with the fixed group sizes, random seeds, and generation parameters recorded in the experiment protocol. The MathOverflow temporal interaction network was obtained from the \href{https://snap.stanford.edu/data/sx-mathoverflow.html}{Stanford Network Analysis Project (SNAP)}; all 24,759 nodes and 390,441 non-self directed temporal events were retained, and seven structural groups were constructed by preserving the six largest Louvain communities and merging the remainder. The three extension networks were also obtained from SNAP: \href{https://snap.stanford.edu/data/sx-askubuntu.txt.gz}{AskUbuntu}, \href{https://snap.stanford.edu/data/sx-superuser.txt.gz}{SuperUser}, and \href{https://snap.stanford.edu/data/soc-redditHyperlinks-body.tsv}{Reddit-Hyperlinks Body}. For the extension analysis, the chronologically earliest 20\% of events were used to determine active nodes and construct structural communities, and the remaining 80\% were used for diffusion evaluation. Dataset checksums, preprocessing specifications, random-seed schedules, frozen source snapshots, and run-level result files are retained in the reproducibility package. Redistribution of the original SNAP files remains subject to the source repository's terms; the processed inputs and complete result package are available from the corresponding author upon reasonable request.
+	\item Materials Availability: Not applicable.
+	% SUBMISSION BLOCKER: replace the on-request sentence below with the real public repository DOI/URL after deposit. Do not invent a URL.
+	\item \textbf{Code Availability:} The implementation of MO--MSA, all adapted baselines, preprocessing scripts, frozen experiment configurations, aggregation code, and figure-generation scripts are available from the corresponding author upon reasonable request. A permanent public archival URL and release identifier will be added before final publication once the reproducibility package has been deposited.
+	\item Author Contributions: Z.R. conceptualized the research and supervised the overall study. C.Y.Q. developed the core algorithm, conducted the main experiments, and served as the corresponding author. L.Q. supervised the experimental process, reviewed the initial draft, and proofread the final manuscript. W.X.C. performed the literature review and assisted with manuscript refinement and structural consistency. L.X.W. prepared Figures 1–3 and revised the manuscript for language clarity. All authors reviewed and approved the final version of the manuscript.
+	
+\end{itemize}
+
+
+
+% Bibliography entries are maintained in references.bib.
+\clearpage
+\bibliography{references}
+
+\end{document}
+

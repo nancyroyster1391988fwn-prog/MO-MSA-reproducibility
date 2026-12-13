@@ -1,0 +1,48 @@
+{
+  "created_at": "2026-12-12T11:15:44.023399+00:00",
+  "design": "revision-stage MathOverflow replacement benchmark",
+  "policy": {
+    "node_selection": "all nodes in the complete official MathOverflow event archive",
+    "evaluation": "all non-self directed events in chronological order",
+    "groups": "six largest Louvain full-topology communities separate; remaining communities merged as Other",
+    "interpretation": "structural-community fairness, not protected-attribute fairness",
+    "scope_warning": "offline fully observed replacement; unlike held-out extensions, no prefix/evaluation split"
+  },
+  "dataset": {
+    "dataset": "mathoverflow",
+    "retained_nodes": 24759,
+    "retained_events": 390441,
+    "time_min": 1254192988,
+    "time_max": 1457261724,
+    "louvain_communities_before_merge": 61,
+    "group_sizes": {
+      "C1": 5919,
+      "C2": 5311,
+      "C3": 3820,
+      "C4": 3188,
+      "C5": 2176,
+      "C6": 2056,
+      "Other": 2289
+    },
+    "community_construction": "Louvain on the complete undirected weighted event aggregation",
+    "temporal_direction": "all non-self directed events retained and chronologically ordered",
+    "calibration_seed_nodes": [
+      "13",
+      "30152",
+      "66993",
+      "15497",
+      "47118",
+      "11827",
+      "56264",
+      "28167",
+      "21825",
+      "32194",
+      "11934",
+      "41312",
+      "21452",
+      "6801",
+      "11233",
+      "1946"
+    ]
+  }
+}

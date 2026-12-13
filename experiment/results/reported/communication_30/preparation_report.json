@@ -1,0 +1,147 @@
+{
+  "created_at": "2026-12-07T12:37:52.803441+00:00",
+  "design": "post-hoc directed communication-network robustness analysis",
+  "policy": {
+    "prefix_fraction": 0.2,
+    "node_selection": "top 10000 nodes by prefix total event activity; deterministic node-id ties",
+    "evaluation": "events after the prefix cutoff with both endpoints in the selected node set",
+    "direction": "preserved exactly; no reverse events added",
+    "groups": "Louvain on prefix undirected weighted graph, seed 20261207; six largest communities separate, remainder Other",
+    "reddit_sentiment": "all hyperlinks retained as exposure pathways; sentiment recorded but not used as propagation sign",
+    "interpretation": "structural community fairness, not protected-attribute fairness"
+  },
+  "datasets": [
+    {
+      "dataset": "askubuntu",
+      "raw_events": 726661,
+      "raw_sentiment_counts": {},
+      "prefix_cutoff_unix": 1338812251,
+      "prefix_events_all_nodes": 145333,
+      "prefix_internal_events": 117785,
+      "prefix_nodes": 26961,
+      "selected_by_prefix_activity": 10000,
+      "selected_nodes_without_evaluation_events": 5444,
+      "retained_nodes": 4556,
+      "retained_evaluation_events": 30067,
+      "retained_evaluation_sentiment_counts": {},
+      "louvain_communities_before_merge": 35,
+      "group_sizes": {
+        "C1": 826,
+        "C2": 914,
+        "C3": 725,
+        "C4": 541,
+        "C5": 356,
+        "C6": 345,
+        "Other": 849
+      },
+      "calibration_seed_nodes": [
+        "131",
+        "45993",
+        "41282",
+        "30855",
+        "35386",
+        "47461",
+        "34090",
+        "36520",
+        "19360",
+        "54250",
+        "27788",
+        "6564",
+        "30587",
+        "5118",
+        "9411",
+        "14356"
+      ]
+    },
+    {
+      "dataset": "superuser",
+      "raw_events": 1108739,
+      "raw_sentiment_counts": {},
+      "prefix_cutoff_unix": 1299225808,
+      "prefix_events_all_nodes": 221749,
+      "prefix_internal_events": 184526,
+      "prefix_nodes": 26976,
+      "selected_by_prefix_activity": 10000,
+      "selected_nodes_without_evaluation_events": 3582,
+      "retained_nodes": 6418,
+      "retained_evaluation_events": 56413,
+      "retained_evaluation_sentiment_counts": {},
+      "louvain_communities_before_merge": 16,
+      "group_sizes": {
+        "C1": 1568,
+        "C2": 1341,
+        "C3": 972,
+        "C4": 846,
+        "C5": 777,
+        "C6": 616,
+        "Other": 298
+      },
+      "calibration_seed_nodes": [
+        "2",
+        "3436",
+        "5561",
+        "20589",
+        "54680",
+        "22898",
+        "21646",
+        "1978",
+        "20977",
+        "11861",
+        "17199",
+        "28124",
+        "12038",
+        "3880",
+        "5106",
+        "8672"
+      ]
+    },
+    {
+      "dataset": "reddit_hyperlinks_body",
+      "raw_events": 286561,
+      "raw_sentiment_counts": {
+        "-1": 21070,
+        "1": 265491
+      },
+      "prefix_cutoff_unix": 1417266471,
+      "prefix_events_all_nodes": 57313,
+      "prefix_internal_events": 55543,
+      "prefix_nodes": 11805,
+      "selected_by_prefix_activity": 10000,
+      "selected_nodes_without_evaluation_events": 3313,
+      "retained_nodes": 6687,
+      "retained_evaluation_events": 129833,
+      "retained_evaluation_sentiment_counts": {
+        "-1": 10611,
+        "1": 119222
+      },
+      "louvain_communities_before_merge": 276,
+      "group_sizes": {
+        "C1": 1305,
+        "C2": 503,
+        "C3": 476,
+        "C4": 214,
+        "C5": 345,
+        "C6": 348,
+        "Other": 3496
+      },
+      "calibration_seed_nodes": [
+        "321",
+        "cloudtobutt",
+        "haltandcatchfire",
+        "neurodiversity",
+        "evejobs",
+        "pussypassdenied",
+        "chevy",
+        "sharethecare",
+        "outlier",
+        "rotmg",
+        "imaginarymonsters",
+        "timbers",
+        "fantasypl",
+        "freebies",
+        "elderscrollsonline",
+        "askreddit"
+      ]
+    }
+  ]
+}

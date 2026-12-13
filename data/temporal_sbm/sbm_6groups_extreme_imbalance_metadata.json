@@ -1,0 +1,14 @@
+{
+  "name": "sbm_6groups_extreme_imbalance",
+  "sizes": [
+    700,
+    140,
+    35,
+    15,
+    8,
+    2
+  ],
+  "events": 11628,
+  "time_steps": 30,
+  "seed": 20264221
+}

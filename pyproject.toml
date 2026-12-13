@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "momsa-temporal-fair-im"
+version = "0.1.0"
+description = "Reproducibility package for multiobjective cost-aware fair influence maximization in temporal networks"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy==2.5.4",
+  "pandas==3.0.5",
+  "scipy==1.17.1",
+  "pymoo==0.6.1.6",
+  "networkx==3.6.1",
+]
+
+[tool.setuptools]
+package-dir = {"" = "experiment"}
+
+[tool.setuptools.packages.find]
+where = ["experiment"]
+include = ["imexp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["experiment/tests"]
+addopts = "-q"
+pythonpath = ["experiment"]
+

@@ -1,0 +1,145 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+
+\definecolor{navy}{HTML}{234E70}
+\definecolor{bluefill}{HTML}{E8F1F8}
+\definecolor{green}{HTML}{477A46}
+\definecolor{greenfill}{HTML}{EDF5EA}
+\definecolor{orange}{HTML}{B86524}
+\definecolor{orangefill}{HTML}{FFF1E5}
+\definecolor{purple}{HTML}{694A82}
+\definecolor{purplefill}{HTML}{F1EBF6}
+\definecolor{red}{HTML}{A33A3A}
+\definecolor{redfill}{HTML}{FBEAEA}
+\definecolor{grayline}{HTML}{68727D}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  font=\sffamily\footnotesize,
+  >=Latex,
+  flow/.style={-{Latex[length=2.2mm,width=1.5mm]},line width=0.75pt,draw=grayline},
+  feedback/.style={-{Latex[length=2.2mm,width=1.5mm]},line width=1.0pt,draw=green},
+  data/.style={draw=navy,fill=bluefill,rounded corners=2.2mm,line width=0.75pt,
+    minimum width=3.25cm,minimum height=1.45cm,align=center,inner sep=4pt},
+  search/.style={draw=green,fill=greenfill,rounded corners=2.2mm,line width=0.75pt,
+    minimum width=3.25cm,minimum height=1.45cm,align=center,inner sep=4pt},
+  operator/.style={draw=orange,fill=orangefill,rounded corners=2.2mm,line width=0.75pt,
+    minimum width=3.25cm,minimum height=1.45cm,align=center,inner sep=4pt},
+  archive/.style={draw=purple,fill=purplefill,rounded corners=2.2mm,line width=0.75pt,
+    minimum width=3.25cm,minimum height=1.45cm,align=center,inner sep=4pt},
+  output/.style={draw=red,fill=redfill,rounded corners=2.2mm,line width=0.8pt,
+    minimum width=3.25cm,minimum height=1.45cm,align=center,inner sep=4pt},
+  decision/.style={diamond,aspect=2.25,draw=grayline,fill=white,line width=0.75pt,
+    align=center,inner xsep=2pt,inner ysep=1pt,font=\sffamily\scriptsize},
+  stage/.style={draw=grayline,dashed,rounded corners=3mm,line width=0.75pt,inner sep=5mm},
+  labelbox/.style={fill=white,inner sep=1.5pt,font=\sffamily\bfseries\small,text=navy}
+]
+
+% ---------- Stage I ----------
+\node[data] (input) at (0,8.6) {\textbf{有向时间网络输入}\\
+  $\mathcal G_T=(V,\mathcal E_T)$，群体$\mathcal C$\\[-1mm]
+  \tikz{\draw[navy,line width=.55pt] (0,0)--(.55,0)--(1.05,.22)--(1.55,-.05)--(2.0,.16);
+  \foreach \x/\y in {0/0,.55/0,1.05/.22,1.55/-.05,2/.16}{\fill[navy] (\x,\y) circle (1.25pt);}}
+};
+
+\node[data] (prior) at (4.05,8.6) {\textbf{时间--拓扑先验}\\
+  $q(v)=\epsilon+\sum p_\ell w(t_\ell)$\\
+  $\pi(v)=q(v)\big/\sum_{u\in V}q(u)$};
+
+\node[search] (init) at (8.10,8.6) {\textbf{成本分层初始化}\\
+  $k_i=1+\lfloor iB/P\rfloor$\\
+  先验／均匀／群体感知采样};
+
+\node[data] (eval0) at (12.15,8.6) {\textbf{搜索级联评价}\\
+  $\widehat\sigma_T(S),\ 1-|S|/B,\ \widehat{\mathcal J}(S)$\\
+  时间顺序保持不变};
+
+\node[archive] (state0) at (16.20,8.6) {\textbf{建立搜索状态}\\
+  种群$\mathcal P$，内部档案$\mathcal A$\\
+  唯一候选缓存$\mathcal H$};
+
+\draw[flow] (input)--(prior);
+\draw[flow] (prior)--(init);
+\draw[flow] (init)--(eval0);
+\draw[flow] (eval0)--(state0);
+
+\node[labelbox] at (8.10,10.15) {阶段 I：时间感知候选构造与初始化};
+\begin{scope}[on background layer]
+  \node[stage,fit=(input)(prior)(init)(eval0)(state0)] (stage1) {};
+\end{scope}
+
+% ---------- Stage II ----------
+\node[search] (parents) at (0,5.55) {\textbf{双源选择}\\
+  从$\mathcal P$选父代$S_p$\\
+  从$\mathcal A$选稀疏领导者$S_l$};
+
+\node[operator] (variation) at (4.05,5.55) {\textbf{集合级候选生成}\\
+  公共节点继承＋并集补充\\
+  自适应添加／删除／替换};
+
+\node[operator] (repair) at (8.10,5.55) {\textbf{有界群体感知修复}\\
+  以$p_{\mathrm r}$补充缺失群体\\
+  保证$1\le |S|\le B$};
+
+\node[data] (cacheeval) at (12.15,5.55) {\textbf{缓存检查与评价}\\
+  重复集合：复用$\mathcal H$\\
+  新集合：级联评价，$U_e\!\leftarrow\!U_e+1$};
+
+\node[search] (select) at (16.20,5.55) {\textbf{环境选择与档案更新}\\
+  非支配排序＋拥挤距离\\
+  更新$\mathcal P$与持久档案$\mathcal A$};
+
+\node[decision] (budget) at (16.20,3.62) {$U_e<U_{\max}$？};
+
+\draw[flow] (state0.south) -- ++(0,-.42) -| (parents.north);
+\draw[flow] (parents)--(variation);
+\draw[flow] (variation)--(repair);
+\draw[flow] (repair)--(cacheeval);
+\draw[flow] (cacheeval)--(select);
+\draw[flow] (select)--(budget);
+\draw[feedback] (budget.west) -- ++(-.55,0) |- node[pos=.24,left,font=\sffamily\scriptsize,text=green]{是：继续搜索} (parents.south);
+
+\node[labelbox] at (8.10,7.08) {阶段 II：持久档案引导的集合搜索};
+\begin{scope}[on background layer]
+  \node[stage,fit=(parents)(variation)(repair)(cacheeval)(select)(budget)] (stage2) {};
+\end{scope}
+
+% ---------- Stage III ----------
+\node[archive] (report) at (16.20,1.15) {\textbf{重建报告档案}\\
+  从全部缓存集合$\mathcal H$\\
+  提取非支配解并去重};
+
+\node[archive] (represent) at (12.15,1.15) {\textbf{代表解选择}\\
+  覆盖边界与稀疏目标区域\\
+  最多保留$L$个方案};
+
+\node[output] (validate) at (8.10,1.15) {\textbf{独立高精度验证}\\
+  新随机种子，$R_v>R_s$\\
+  重估传播、公平与群体诊断};
+
+\node[output] (front) at (4.05,1.15) {\textbf{验证Pareto解集}\\
+  传播规模$\uparrow$／成本$\downarrow$／公平性$\uparrow$\\[-.8mm]
+  \tikz{\draw[red!70,line width=.55pt] (0,0)--(0,.46) (0,0)--(.92,0);
+  \foreach \x/\y in {.12/.10,.27/.19,.43/.27,.61/.34,.79/.39}{\fill[red] (\x,\y) circle (1.25pt);}}
+};
+
+\draw[flow] (budget.south) -- node[pos=.24,right,font=\sffamily\scriptsize]{否：预算耗尽} (report.north);
+\draw[flow] (report)--(represent);
+\draw[flow] (represent)--(validate);
+\draw[flow] (validate)--(front);
+
+\node[labelbox,text=red] at (10.10,2.57) {阶段 III：搜索后报告与独立验证};
+\begin{scope}[on background layer]
+  \node[stage,fit=(report)(represent)(validate)(front)] (stage3) {};
+\end{scope}
+
+% Information annotations
+\node[font=\sffamily\scriptsize,text=grayline,align=center] at (8.10,-.32)
+  {内部档案$\mathcal A$仅引导搜索；报告档案由全部已评价集合重建。\\
+   唯一候选预算统一计算量，独立验证降低搜索期Monte Carlo噪声造成的选择偏差。};
+
+\end{tikzpicture}
+\end{document}

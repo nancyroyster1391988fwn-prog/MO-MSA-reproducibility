@@ -1,0 +1,134 @@
+{
+  "files": [
+    {
+      "path": "prepared/extensions/askubuntu.npz",
+      "bytes": 212078,
+      "sha256": "579adb2caf2146e5eaf5a58237888f25ece6940212ba4e7d75be917be74d5607"
+    },
+    {
+      "path": "prepared/extensions/reddit_hyperlinks_body.npz",
+      "bytes": 868699,
+      "sha256": "12d4b1b3f05eaafc34d6af3db8a3ed74f44d9cc08f64d7f52da43ef83ed68f0c"
+    },
+    {
+      "path": "prepared/extensions/superuser.npz",
+      "bytes": 383179,
+      "sha256": "88854d899a28e1cd5da37962a0760bbeb5249534cbfeea9ce902933ff266a093"
+    },
+    {
+      "path": "prepared/main/mathoverflow.npz",
+      "bytes": 2453109,
+      "sha256": "bdde8c44f522bb0b98eb533e5ac379e68029d9b5a748631144c4a281a558ebf8"
+    },
+    {
+      "path": "prepared/main/sbm_4groups_balanced.npz",
+      "bytes": 33974,
+      "sha256": "4eb19913b2a78b7cd12e4596ee83adc23364bb5413d4375e9abf10ceccd6ce65"
+    },
+    {
+      "path": "prepared/main/sbm_4groups_imbalanced.npz",
+      "bytes": 47741,
+      "sha256": "75624361e5889de84319351612ceb3d56a63bf9957f0caa72eb390f2fe52c7dd"
+    },
+    {
+      "path": "prepared/main/sbm_6groups_extreme_imbalance.npz",
+      "bytes": 40948,
+      "sha256": "1ffee270063976dbc266d635b0ca3f386609ceed12ed943453cd33dd3d8f2ca8"
+    },
+    {
+      "path": "prepared/main/sbm_6groups_moderate_imbalance.npz",
+      "bytes": 26106,
+      "sha256": "e79dfd19dea09fcf35bd8102b2905493e694c34e052bf76fddea557c56277030"
+    },
+    {
+      "path": "prepared/main/sbm_6groups_temporal_heterogeneous.npz",
+      "bytes": 22542,
+      "sha256": "dc13f3e2ba629d109b775906470240209c802812c21d30bbeb4f864454aa1ad1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 859,
+      "sha256": "122307dfbc25b858d3738c9b7353c19e9367ed5e6658bd795eb6cca7636597f5"
+    },
+    {
+      "path": "temporal_sbm/sbm_4groups_balanced.txt",
+      "bytes": 99940,
+      "sha256": "48fb11aec45fcd9e993a0695072cca742017ee0d832d991220699a7b2ae0feec"
+    },
+    {
+      "path": "temporal_sbm/sbm_4groups_balanced_groups.csv",
+      "bytes": 6902,
+      "sha256": "a3bf213a517ae77542a4389cf52ef790ff6d6fcc2c50df072f9f068d291b6ff4"
+    },
+    {
+      "path": "temporal_sbm/sbm_4groups_balanced_metadata.json",
+      "bytes": 212,
+      "sha256": "e920ad912ab9e147f0416b94d43711ea1740bd91e87be93954397c3ba328d0a8"
+    },
+    {
+      "path": "temporal_sbm/sbm_4groups_imbalanced.txt",
+      "bytes": 156056,
+      "sha256": "f8eee2034bdbbe88a467202696ce4a42da7c4ad7970c148d55096f0be3214a83"
+    },
+    {
+      "path": "temporal_sbm/sbm_4groups_imbalanced_groups.csv",
+      "bytes": 6902,
+      "sha256": "cc466e09955f88f89ae5f6e2dca3fc6af4dbb907d6e9147392d38c3c1e08109a"
+    },
+    {
+      "path": "temporal_sbm/sbm_4groups_imbalanced_metadata.json",
+      "bytes": 213,
+      "sha256": "3839d623236a979554f094611879b570b366fcd7f1a29b820a1763ad033fd864"
+    },
+    {
+      "path": "temporal_sbm/sbm_6groups_extreme_imbalance.txt",
+      "bytes": 131550,
+      "sha256": "c1fd51c82c5568fe2a6b9ee422f1bafa83ac3013ef588c4297572b38b6a60f92"
+    },
+    {
+      "path": "temporal_sbm/sbm_6groups_extreme_imbalance_groups.csv",
+      "bytes": 6202,
+      "sha256": "cb3d6e4aa84e035c43fcaf115f9e76933ffc34c310cf7672308196d6d7428a77"
+    },
+    {
+      "path": "temporal_sbm/sbm_6groups_extreme_imbalance_metadata.json",
+      "bytes": 182,
+      "sha256": "235ca3520ab7358dfc5e867d804a42a68bf896138bf30a061c2efb0fe8ce408b"
+    },
+    {
+      "path": "temporal_sbm/sbm_6groups_moderate_imbalance.txt",
+      "bytes": 74100,
+      "sha256": "1b3ce55ad95b11e830c0e8c21c537323f5959cc44e771d3de0bb550d958a2ed3"
+    },
+    {
+      "path": "temporal_sbm/sbm_6groups_moderate_imbalance_groups.csv",
+      "bytes": 6062,
+      "sha256": "3772cacd0ab5c8ff3c2bb6d983652e5bd066555750ec5f2d3a27825bb45d0095"
+    },
+    {
+      "path": "temporal_sbm/sbm_6groups_moderate_imbalance_metadata.json",
+      "bytes": 185,
+      "sha256": "d14c6d51135b7679b42a18b56aab01f226cfbd4394832760a1d69f6dab2bc2fa"
+    },
+    {
+      "path": "temporal_sbm/sbm_6groups_temporal_heterogeneous.txt",
+      "bytes": 60896,
+      "sha256": "c4b8a719f7dbd121569b37e5e95144d54aa41a57f6e9cbc718003322ea59dc98"
+    },
+    {
+      "path": "temporal_sbm/sbm_6groups_temporal_heterogeneous_groups.csv",
+      "bytes": 5992,
+      "sha256": "68e8ca69ebfbefdceb3635cf3f33d496818bcf5059f28dcba1e3a97ebf210c0a"
+    },
+    {
+      "path": "temporal_sbm/sbm_6groups_temporal_heterogeneous_metadata.json",
+      "bytes": 243,
+      "sha256": "fdc4192fe312be6334ae78d8ea01191286400a358c714e0c9366642f044b8484"
+    },
+    {
+      "path": "temporal_sbm/SOURCE.md",
+      "bytes": 139,
+      "sha256": "9b5c41d445f8c163bb89bbc0aaf34b5d13943b13c9a3afc4182528f08ecf50b9"
+    }
+  ]
+}

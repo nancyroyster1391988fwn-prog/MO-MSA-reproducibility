@@ -1,0 +1,66 @@
+{
+  "created_at": "2026-12-12T11:16:03.794451+00:00",
+  "algorithm_independent": true,
+  "candidates": [
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.05,
+    0.1
+  ],
+  "datasets": [
+    {
+      "dataset": "mathoverflow",
+      "target_median_spread_fraction": 0.1,
+      "calibration_cascades": 32,
+      "calibration_seed_count": 16,
+      "trials": [
+        {
+          "probability": 0.001,
+          "median_spread_fraction": 4.0389353366452604e-05,
+          "mean_spread_fraction": 5.02500353406842e-05,
+          "minimum": 4.0389353366452604e-05,
+          "maximum": 0.00019311159578335152
+        },
+        {
+          "probability": 0.003,
+          "median_spread_fraction": 4.0389353366452604e-05,
+          "mean_spread_fraction": 9.142824326507533e-05,
+          "minimum": 4.0389353366452604e-05,
+          "maximum": 0.0008418655842319965
+        },
+        {
+          "probability": 0.01,
+          "median_spread_fraction": 4.0389353366452604e-05,
+          "mean_spread_fraction": 0.0011099972484753021,
+          "minimum": 4.0389353366452604e-05,
+          "maximum": 0.01694459590451957
+        },
+        {
+          "probability": 0.03,
+          "median_spread_fraction": 0.00022024819257643688,
+          "mean_spread_fraction": 0.009263282417504745,
+          "minimum": 4.0389353366452604e-05,
+          "maximum": 0.13420624823296579
+        },
+        {
+          "probability": 0.05,
+          "median_spread_fraction": 0.0006285593117654186,
+          "mean_spread_fraction": 0.017071759259259262,
+          "minimum": 4.0389353366452604e-05,
+          "maximum": 0.21100660365927543
+        },
+        {
+          "probability": 0.1,
+          "median_spread_fraction": 0.0036558675633103113,
+          "mean_spread_fraction": 0.04071586026798336,
+          "minimum": 4.0389353366452604e-05,
+          "maximum": 0.3414591663637465
+        }
+      ],
+      "selected_probability": 0.1,
+      "selection_rule": "closest median one-seed spread fraction to 0.10; lower probability breaks ties"
+    }
+  ]
+}

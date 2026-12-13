@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software or the accompanying data, please cite the associated manuscript."
+title: "MO-MSA: Multiobjective Set Search for Cost-Aware Fair Influence Maximization in Temporal Networks"
+type: software
+version: 0.1.0
+date-released: 2026-12-13
+authors:
+  - family-names: Zhang
+    given-names: Rui
+  - family-names: Chang
+    given-names: Yongqi
+  - family-names: Li
+    given-names: Qiang
+  - family-names: Wang
+    given-names: Xinchen
+  - family-names: Li
+    given-names: Xiaowan
+
