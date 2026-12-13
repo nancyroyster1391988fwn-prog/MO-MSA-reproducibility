@@ -4,6 +4,8 @@ title: "MO-MSA: Multiobjective Set Search for Cost-Aware Fair Influence Maximiza
 type: software
 version: 0.1.0
 date-released: 2026-12-13
+repository-code: "https://github.com/nancyroyster1391988fwn-prog/MO-MSA-reproducibility"
+url: "https://github.com/nancyroyster1391988fwn-prog/MO-MSA-reproducibility"
 authors:
   - family-names: Zhang
     given-names: Rui
