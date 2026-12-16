@@ -110,6 +110,30 @@ CUDA_VISIBLE_DEVICES=2 python experiment/run_stackoverflow_momsa_gpu.py --start
 python experiment/run_stackoverflow_momsa_gpu.py --status
 ```
 
+## Check the crossover mechanism
+
+Run the exact check for all 1,520 combinations of unequal parent sizes
+and intersection sizes up to budget 20. This step needs only Python.
+
+    python experiment/cardinality_audit.py --verify-only
+
+For the archive analysis, first generate the controlled, MathOverflow and
+communication checkpoints above. Alternatively, pass the manuscript
+supplement's extracted inputs directory as a positional argument.
+
+    python experiment/cardinality_audit.py
+    python experiment/cardinality_audit.py /path/to/inputs --out audit-output
+
+The default output directory is `experiment/results/runs/cardinality/`.
+The CSV records one row per run. The LaTeX file reports equal-run averages
+within each network. The original 270 archives yield 639,080 unequal-size
+pairs. The probability of generating a smaller-endpoint set absent from
+the current archive averages 9.84% for uniform bit crossover and 20.71%
+for set crossover. These are pre-mutation probabilities. Archive members
+need not match the full evaluation cache, and these figures do not measure
+final HV or IGD+ gains. Aggregate benchmark CSVs alone cannot reconstruct
+the parent sets.
+
 ## Reported results
 
 `experiment/results/reported/` contains all run-level metric tables needed to
