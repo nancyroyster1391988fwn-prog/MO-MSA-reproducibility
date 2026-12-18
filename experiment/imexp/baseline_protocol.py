@@ -34,8 +34,7 @@ def run_unique_budget(optimizer,limit):
     optimizer.evaluate=evaluate
     try:
         from .pymoo_baselines import PymooBaseline
-        from .domain_baselines import SetMOGWOMultiobjective
-        if isinstance(optimizer,(PymooBaseline,SetMOGWOMultiobjective)):
+        if isinstance(optimizer,PymooBaseline) or getattr(optimizer,'native_unique_budget_run',False):
             optimizer.run()
         else:
             population=optimizer.initialize()

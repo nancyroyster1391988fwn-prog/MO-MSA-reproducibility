@@ -1,156 +1,103 @@
 # MO-MSA reproducibility package
 
-This repository contains the implementation, processed inputs, aggregate
-results, and manuscript source for **MO-MSA**, a multiobjective set-search
-method for cost-aware fair influence maximization in temporal networks.
+This repository contains the final implementation, processed inputs, aggregate
+results and manuscript source for **MO-MSA**, a multiobjective set-search
+algorithm for cost-aware fair influence maximization in temporal networks.
 
-The optimization problem maximizes temporal influence spread and Jain fairness
-of group coverage while minimizing seed-set size. Fairness on public networks
-uses structural communities and must not be interpreted as demographic
-fairness.
+MO-MSA jointly maximizes temporal influence spread and Jain fairness of group
+coverage while minimizing seed-set size. The final method combines
+variable-cardinality set search, coverage-guided equal-cardinality exchange,
+adjacent-cardinality continuation, conditional prefix expansion and
+budget-aware representative selection.
+
+Fairness on public networks is measured across structural communities and does
+not represent demographic fairness.
+
+## Final paper results
+
+The final paired study contains eight algorithms, nine networks and 30 runs per
+network. Every search receives 336 unique candidate evaluations. Search fitness
+uses 64 cascades and at most 20 representative solutions are validated with
+1,024 fresh cascades.
+
+The component study contains MO-MSA and six one-component variants. It tests
+temporal initialization, set crossover, fairness-guided exchange,
+adjacent-cardinality continuation, conditional prefix expansion and
+representative selection.
+
+Tracked aggregate results are available here:
+
+- `experiment/results/reported/final_benchmark8_30/`
+- `experiment/results/reported/final_components_30/`
+
+The final manuscript, figures and generated LaTeX tables are under `paper/`.
 
 ## Repository layout
 
 ```text
-experiment/imexp/                 Core algorithms, diffusion and metrics
-experiment/run_comprehensive.py   Five controlled temporal-SBM experiments
-experiment/run_mathoverflow_*.py  MathOverflow benchmark
-experiment/run_posthoc_*.py       Three communication-network extensions
-experiment/run_*scalability*.py   Real-network scalability experiments up to 2M nodes
-experiment/tests/                 Unit and protocol tests
-experiment/results/reported/      Run-level metrics and aggregate statistics
+experiment/imexp/                 Algorithms, baselines, diffusion and metrics
+experiment/final_cpu/             Final benchmark and component-study runners
+experiment/results/reported/      Auditable aggregate and run-level metrics
+data/prepared/                     Nine immutable processed inputs
 data/temporal_sbm/                 Synthetic event lists and group labels
-data/prepared/                     Immutable processed inputs used in the paper
-paper/                             LaTeX source, figures, tables and PDF
-scripts/                           Dataset download and manifest utilities
+paper/                             Final LaTeX source, figures, tables and PDF
+scripts/                           Dataset and manifest utilities
 ```
 
-The repository deliberately excludes virtual environments, caches, frozen
-source snapshots, per-job JSON checkpoints, and large third-party raw files.
-Official download locations and SHA-256 values are documented in
-[`DATASETS.md`](DATASETS.md).
+Virtual environments, caches, compiled scanners, per-candidate checkpoints and
+large third-party raw files are excluded. Dataset origins and checksums are
+documented in `DATASETS.md` and `data/MANIFEST.json`.
 
 ## Environment
 
-The reported experiments used Python 3.12.16 with NumPy 2.5.4, pandas 3.0.5,
-SciPy 1.17.1, pymoo 0.6.1.6 and NetworkX 3.6.1. CPU experiments used
-PyTorch 2.13.0+cpu; GPU experiments used PyTorch 2.13.0+cu130 on an NVIDIA
-A800. Install a PyTorch build compatible with the local NVIDIA driver before
-installing the remaining dependencies.
+The reported studies used Python 3.12 with NumPy 2.5.4, pandas 3.0.5, SciPy
+1.17.1, pymoo 0.6.1.6 and NetworkX 3.6.1. Install an appropriate PyTorch build
+before the remaining requirements.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate             # Windows: .venv\Scripts\activate
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
 python -m pip install --upgrade pip
-# Install an appropriate torch build first; then:
 python -m pip install -r experiment/requirements.txt
+python -m pip install -r experiment/requirements-baselines.txt
 python -m pip install -e .
 python -m pytest
 ```
 
-## Reproduce the controlled benchmark
+## Reproduce the final CPU studies
 
-The five temporal-SBM datasets are included and can be regenerated from the
-recorded metadata. The manager writes atomic checkpoints and can resume after
-interruption.
+Build the two strict-time native scanners and launch the resumable runners.
+Detailed commands and output descriptions are in
+`experiment/final_cpu/README.md`.
 
-```bash
-python experiment/run_comprehensive.py --prepare
-python experiment/run_comprehensive.py --start
-python experiment/run_comprehensive.py --status
+```powershell
+g++ -O3 -static -shared experiment/final_cpu/stack_scan.cpp -o experiment/final_cpu/qa_scan.dll
+g++ -O3 -static -shared experiment/final_cpu/qa_batch.cpp -o experiment/final_cpu/qa_batch.dll
+
+python experiment/final_cpu/benchmark8.py
+python experiment/final_cpu/benchmark8_summary.py
+
+python experiment/final_cpu/component30.py
+python experiment/final_cpu/component_summary.py
+python experiment/final_cpu/component_plot.py
 ```
 
-## Reproduce MathOverflow
+The runners save each paired run atomically and skip completed files. The
+validation seed stream is independent of the search stream. The representative
+selection ablation reuses the exact MO-MSA search archive.
 
-Download the official SNAP archive, prepare the frozen protocol, and expose one
-GPU. When `CUDA_VISIBLE_DEVICES=2` is used, physical GPU 2 is correctly mapped
-to logical `cuda:0` inside the process.
+## Earlier GPU and scalability protocols
 
-```bash
-python scripts/download_data.py --dataset mathoverflow
-python experiment/run_mathoverflow_replacement_gpu.py --prepare
-CUDA_VISIBLE_DEVICES=2 python experiment/run_mathoverflow_replacement_gpu.py --start
-python experiment/run_mathoverflow_replacement_gpu.py --status
-```
-
-## Reproduce the communication extensions
-
-```bash
-python scripts/download_data.py --dataset communication
-python experiment/run_posthoc_communication_gpu.py --prepare
-CUDA_VISIBLE_DEVICES=2 python experiment/run_posthoc_communication_gpu.py --start
-python experiment/run_posthoc_communication_gpu.py --status
-```
-
-## Run the WikiTalk scalability benchmark
-
-```bash
-python scripts/download_data.py --dataset wikitalk
-python experiment/run_wikitalk_scalability_gpu.py --prepare
-CUDA_VISIBLE_DEVICES=2 python experiment/run_wikitalk_scalability_gpu.py --start
-python experiment/run_wikitalk_scalability_gpu.py --status
-```
-
-The scalability runner measures synchronized wall time and peak CUDA allocated
-memory. Its resource wrapper uses the current logical CUDA device, avoiding the
-`Invalid device argument` failure seen with integer device arguments in some
-recent PyTorch/CUDA combinations.
-
-## Run the larger StackOverflow-A2Q MO-MSA study
-
-This focused feasibility experiment uses nested 100K, 1M and 2M node samples
-from the 2.46M-node StackOverflow question-answer temporal network. It runs
-MO-MSA-v3 only (three seeds per size) and therefore must not be presented as a
-new comparison against the external baselines.
-
-```bash
-python scripts/download_data.py --dataset stackoverflow-a2q
-python experiment/run_stackoverflow_momsa_gpu.py --prepare
-CUDA_VISIBLE_DEVICES=2 python experiment/run_stackoverflow_momsa_gpu.py --start
-python experiment/run_stackoverflow_momsa_gpu.py --status
-```
-
-## Check the crossover mechanism
-
-Run the exact check for all 1,520 combinations of unequal parent sizes
-and intersection sizes up to budget 20. This step needs only Python.
-
-    python experiment/cardinality_audit.py --verify-only
-
-For the archive analysis, first generate the controlled, MathOverflow and
-communication checkpoints above. Alternatively, pass the manuscript
-supplement's extracted inputs directory as a positional argument.
-
-    python experiment/cardinality_audit.py
-    python experiment/cardinality_audit.py /path/to/inputs --out audit-output
-
-The default output directory is `experiment/results/runs/cardinality/`.
-The CSV records one row per run. The LaTeX file reports equal-run averages
-within each network. The original 270 archives yield 639,080 unequal-size
-pairs. The probability of generating a smaller-endpoint set absent from
-the current archive averages 9.84% for uniform bit crossover and 20.71%
-for set crossover. These are pre-mutation probabilities. Archive members
-need not match the full evaluation cache, and these figures do not measure
-final HV or IGD+ gains. Aggregate benchmark CSVs alone cannot reconstruct
-the parent sets.
-
-## Reported results
-
-`experiment/results/reported/` contains all run-level metric tables needed to
-audit means, standard deviations, paired Wilcoxon tests, Holm corrections and
-average ranks. The much larger per-candidate checkpoint archive is not tracked
-by Git; it should be deposited in an archival service such as Zenodo if public
-release of every candidate solution is required.
-
-The paper excludes Email-Eu and contact-network experiments. They are not part
-of this clean release.
+The earlier controlled, MathOverflow, communication and scalability runners
+remain under `experiment/` for auditability. WikiTalk is outside the final
+paper experiments. The final reported tables use only the nine datasets and
+protocols identified above.
 
 ## Scope and licensing
 
-- CEA-FIM-MO-TIC and SetMOGWO-MO-TIC are adaptations to the common three-objective
-  temporal protocol, not verbatim reproductions of the original papers.
-- Structural groups on public networks are evaluation proxies, not protected
-  attributes.
-- See [`LICENSE-NOTICE.md`](LICENSE-NOTICE.md). No open-source license has been
-  selected yet; third-party datasets remain subject to provider terms.
-
+- CEA, SetMOGWO, FIMMOGA++ and Welfare are adaptations to the common
+  three-objective temporal protocol.
+- Structural groups on public networks are evaluation proxies.
+- See `LICENSE-NOTICE.md`. Third-party datasets remain subject to provider
+  terms.

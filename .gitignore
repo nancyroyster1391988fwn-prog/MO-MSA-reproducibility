@@ -14,6 +14,9 @@ experiment/results/*/jobs/
 experiment/results/*/frozen/
 experiment/results/*/manager.log
 experiment/results/*/run.lock
+experiment/final_cpu/results/
+experiment/final_cpu/*.dll
+experiment/final_cpu/*.so
 
 # Third-party raw datasets are downloaded locally, not redistributed here.
 data/raw/

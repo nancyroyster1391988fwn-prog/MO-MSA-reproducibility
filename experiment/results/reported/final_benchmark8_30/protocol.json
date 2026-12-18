@@ -1,0 +1,54 @@
+{
+  "methods": [
+    "MO-MSA",
+    "MOEA/D",
+    "SPEA2",
+    "NSGA-III",
+    "CEA",
+    "SetMOGWO",
+    "FIMMOGA++",
+    "Welfare"
+  ],
+  "datasets": [
+    "sbm_4groups_balanced",
+    "sbm_4groups_imbalanced",
+    "sbm_6groups_temporal_heterogeneous",
+    "sbm_6groups_moderate_imbalance",
+    "sbm_6groups_extreme_imbalance",
+    "mathoverflow",
+    "askubuntu",
+    "superuser",
+    "reddit_hyperlinks_body"
+  ],
+  "seed_start": 21614400,
+  "stride": 1000,
+  "runs": 30,
+  "validation_offset": 100000,
+  "search": 64,
+  "validation": 1024,
+  "population": 21,
+  "archive": 100,
+  "limit": 336,
+  "representatives": 20,
+  "budget": 20,
+  "device": "CPU",
+  "python": "3.12.1",
+  "versions": {
+    "numpy": "2.5.4",
+    "scipy": "1.17.1",
+    "pymoo": "0.6.1.6",
+    "pandas": "3.0.5",
+    "networkx": "3.6.1"
+  },
+  "sha256": {
+    "benchmark8.py": "9f4551cf7b0af71bf6e4abd8fd513176737be91a47665dd9b93d5a781bc2f00a",
+    "qa_compare.py": "3778747f7292a360d96f96bff8b6f724ef291e4bb26213fe2769facba85ddca0",
+    "qa_batch.cpp": "19b1b9974f2226ae2b297789a6a002bc8c8148c57288cdb3eee1fecd9fd9deeb",
+    "qa_batch.dll": "efaa0f7ac626b337219a1cf230401e1ca13775edd92f76b82deab0a760f1c641",
+    "qa_scan.dll": "6b41f3bea8ab5ed10f925cde1993b1bd3ac1d04527fe74aa31d0c1e749167465",
+    "stack_scan.cpp": "ee5785c710371b8afbaee890c85a0921e53bd158aa4e2de520d1efc5ebda6213"
+  },
+  "archive_protocol": "ff5bddd92290f236b314b36f644eb6d6991d8bcd4847c655be4df79b44603d52",
+  "reference": "pool all 8 methods and all 30 runs per dataset, HV ref=1.1 each",
+  "stats": "two-sided paired Wilcoxon, Holm across all 28 pairs per network and metric; all ties p=1"
+}

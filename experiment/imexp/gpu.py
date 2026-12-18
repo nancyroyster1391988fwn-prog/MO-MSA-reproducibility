@@ -18,13 +18,19 @@ import pandas as pd
 import torch
 from scipy.stats import friedmanchisquare, wilcoxon
 
-from .algorithms import (DegreeHeuristic, MOMSA, MOMSA2, MOMSA3, MOMSA4, MOMSA3NoTemporalPrior,
+from .algorithms import (DegreeHeuristic, MOMSA, MOMSA2, MOMSA3, MOMSA4, MOMSA5,
+                         MOMSA5NoHybridInit, MOMSA5NoCoverageSwap,
+                         MOMSA5NoLayeredSelection, MOMSA6,
+                         MOMSA6NoTemporalAnchors, MOMSA6NoCoverageSwap,
+                         MOMSA3NoTemporalPrior,
                          MOMSA3NoGroupInit, MOMSA3NoGroupRepair, MOMSA3NoSparseLeader,
                          MOMSA3NoPersistentArchive, NSGA2, RandomSearch, environmental_selection)
 from .data import load_group_labels, load_network, structural_groups
 from .metrics import hypervolume_min, igd_plus, nondominated, normalize_objectives, spacing
 from .pymoo_baselines import MOEADBinary, SPEA2Binary, NSGA3Binary
-from .domain_baselines import CEAFIMMultiobjective, SetMOGWOMultiobjective
+from .domain_baselines import (CEAFIMMultiobjective, SetMOGWOMultiobjective,
+                               FIMMOGAPlusMultiobjective, NAMSAMultiobjective,
+                               FIMMWelfareMultiobjective)
 
 
 class CUDACascadeEvaluator:
@@ -142,13 +148,22 @@ def run(args):
     records, fronts = [], {}
     for run_id in range(args.runs):
         seed = args.seed + run_id
-        available = {"MO-MSA-v4": MOMSA4, "MO-MSA-v3": MOMSA3, "Abl-NoTemporal": MOMSA3NoTemporalPrior,
+        available = {"MO-MSA-v5": MOMSA5,
+                     "MO-MSA-v6": MOMSA6,
+                     "Abl-v6-NoTemporalAnchors": MOMSA6NoTemporalAnchors,
+                     "Abl-v6-NoCoverageSwap": MOMSA6NoCoverageSwap,
+                     "Abl-v5-NoHybridInit": MOMSA5NoHybridInit,
+                     "Abl-v5-NoCoverageSwap": MOMSA5NoCoverageSwap,
+                     "Abl-v5-NoLayeredSelection": MOMSA5NoLayeredSelection,
+                     "MO-MSA-v4": MOMSA4, "MO-MSA-v3": MOMSA3, "Abl-NoTemporal": MOMSA3NoTemporalPrior,
                      "Abl-NoGroupInit": MOMSA3NoGroupInit, "Abl-NoGroupRepair": MOMSA3NoGroupRepair,
                      "Abl-NoSparseLeader": MOMSA3NoSparseLeader, "Abl-NoArchive": MOMSA3NoPersistentArchive,
                      "MO-MSA-v2": MOMSA2, "MO-MSA-v1": MOMSA, "NSGA-II": NSGA2,
                      "Random": RandomSearch, "Degree": DegreeHeuristic,
                      "MOEA/D": MOEADBinary, "SPEA2": SPEA2Binary, "NSGA-III": NSGA3Binary,
-                     "CEA-FIM-MO-TIC": CEAFIMMultiobjective, "SetMOGWO-MO-TIC": SetMOGWOMultiobjective}
+                     "CEA-FIM-MO-TIC": CEAFIMMultiobjective, "SetMOGWO-MO-TIC": SetMOGWOMultiobjective,
+                     "FIMMOGA++-MO-TIC": FIMMOGAPlusMultiobjective, "NAMSA-MO-TIC": NAMSAMultiobjective}
+        available["FIMM-Welfare-MO-TIC"] = FIMMWelfareMultiobjective
         for name in args.algorithms:
             cls = available[name]
             evaluator = CUDACascadeEvaluator(net, groups, args.search_cascades, seed, args.device, True)
@@ -234,7 +249,7 @@ def run(args):
 def main():
     p = argparse.ArgumentParser(description="CUDA temporal influence maximization")
     p.add_argument("--data", required=True); p.add_argument("--dataset", choices=["email", "college", "contact", "bitcoin", "mathoverflow", "sbm"], required=True); p.add_argument("--out", required=True)
-    p.add_argument("--algorithms", nargs="+", choices=["MOEA/D", "SPEA2", "NSGA-III", "CEA-FIM-MO-TIC", "SetMOGWO-MO-TIC", "MO-MSA-v4", "MO-MSA-v3", "Abl-NoTemporal", "Abl-NoGroupInit", "Abl-NoGroupRepair", "Abl-NoSparseLeader", "Abl-NoArchive", "MO-MSA-v2", "MO-MSA-v1", "NSGA-II", "Random", "Degree"], default=["MO-MSA-v3", "MO-MSA-v2", "NSGA-II", "Random", "Degree"])
+    p.add_argument("--algorithms", nargs="+", choices=["MOEA/D", "SPEA2", "NSGA-III", "CEA-FIM-MO-TIC", "SetMOGWO-MO-TIC", "FIMMOGA++-MO-TIC", "NAMSA-MO-TIC", "FIMM-Welfare-MO-TIC", "MO-MSA-v6", "Abl-v6-NoTemporalAnchors", "Abl-v6-NoCoverageSwap", "MO-MSA-v5", "Abl-v5-NoHybridInit", "Abl-v5-NoCoverageSwap", "Abl-v5-NoLayeredSelection", "MO-MSA-v4", "MO-MSA-v3", "Abl-NoTemporal", "Abl-NoGroupInit", "Abl-NoGroupRepair", "Abl-NoSparseLeader", "Abl-NoArchive", "MO-MSA-v2", "MO-MSA-v1", "NSGA-II", "Random", "Degree"], default=["MO-MSA-v3", "MO-MSA-v2", "NSGA-II", "Random", "Degree"])
     p.add_argument("--groups"); p.add_argument("--device", default="cuda"); p.add_argument("--probability", type=float, default=.1); p.add_argument("--population", type=int, default=32); p.add_argument("--generations", type=int, default=40); p.add_argument("--evaluation-budget", type=int, default=1280); p.add_argument("--runs", type=int, default=30); p.add_argument("--search-cascades", type=int, default=32); p.add_argument("--final-cascades", type=int, default=1000); p.add_argument("--validation-front-size", type=int, default=20); p.add_argument("--budget", type=int, default=20); p.add_argument("--archive-size", type=int, default=60); p.add_argument("--seed", type=int, default=2026)
     p.add_argument("--unique-budget", action="store_true", help="Equal expensive evaluations and common archive of all evaluated candidates")
     args = p.parse_args(); run(args)
