@@ -177,12 +177,7 @@ class NSGA2(Optimizer):
 
 
 class MOMSA(Optimizer):
-    """Archive-guided binary multi-objective search.
-
-    The operator is intentionally explicit and reproducible: binary tournament
-    parent selection, uniform crossover, adaptive bit mutation, and deterministic
-    repair to the seed budget. The external archive supplies the second parent.
-    """
+    """Binary search with tournament selection and an external archive."""
     def evolve(self, population: list[Candidate]) -> list[Candidate]:
         children: list[Candidate] = []
         leaders = trim_archive(population, self.archive_size) or population
@@ -198,12 +193,7 @@ class MOMSA(Optimizer):
 
 
 class MOMSA2(Optimizer):
-    """Temporal-topology-guided archive search for seed-set Pareto optimization.
-
-    Unlike bit-wise crossover, this operator works directly on seed sets. It
-    preserves useful common seeds, samples cardinalities across the Pareto range,
-    and uses add/drop/swap neighborhoods guided by early weighted out-activity.
-    """
+    """Set-based search guided by early weighted out-activity."""
 
     def __init__(self, evaluator: CascadeEvaluator, population: int, generations: int,
                  budget: int, seed: int, archive_size: int = 100):
@@ -297,15 +287,7 @@ class MOMSA2(Optimizer):
 
 
 class MOMSA3(MOMSA2):
-    """Persistent-archive, objective-sparse and group-aware MO-MSA.
-
-    V3 keeps V2's temporal topology prior but does not let it monopolize the
-    search. Leaders come from the persistent external archive, with preference
-    for sparsely occupied objective-space cells. When group objectives exist,
-    initialization and a bounded repair operator create solutions that cover
-    missing groups. The operator is generic: it uses evaluator group labels and
-    contains no dataset-specific nodes or thresholds.
-    """
+    """Group-aware search with a persistent sparse-cell archive."""
 
     def __init__(self, evaluator: CascadeEvaluator, population: int, generations: int,
                  budget: int, seed: int, archive_size: int = 100):
@@ -459,13 +441,7 @@ class MOMSA3NoPersistentArchive(MOMSA3):
 
 
 class MOMSA4(MOMSA3):
-    """MO-MSA with imbalance-aware group repair.
-
-    Repair is softened as the smallest group becomes tiny relative to the
-    largest group. Missing groups are sampled proportional to the square root
-    of their size, retaining diversity without letting a two-node group
-    dominate the search.
-    """
+    """Scale group repair by the observed group-size imbalance."""
 
     def __init__(self, evaluator: CascadeEvaluator, population: int, generations: int,
                  budget: int, seed: int, archive_size: int = 100):
@@ -473,9 +449,7 @@ class MOMSA4(MOMSA3):
         sizes = np.asarray([len(nodes) for nodes in self.group_nodes], dtype=float)
         positive = sizes[sizes > 0]
         balance = float(positive.min() / positive.max()) if len(positive) else 1.0
-        # Below a 5% smallest/largest ratio, continuously transition from V3's
-        # uniform, 0.35 repair to a softer size-aware repair. Above that point
-        # V4 is deliberately identical to V3.
+        # Soften repair when the smallest group is below 5% of the largest.
         severity = float(np.clip((0.05 - balance) / 0.05, 0.0, 1.0))
         self.repair_probability = 0.35 - 0.15 * severity
         self.group_sampling_weight = np.maximum(sizes, 1.0) ** (0.5 * severity)
@@ -504,21 +478,7 @@ class MOMSA4(MOMSA3):
 
 
 class MOMSA5(MOMSA3):
-    """Experimental cardinality-layered, coverage-directed MO-MSA.
-
-    This version addresses two weaknesses exposed by the FIMMOGA++-MO-TIC
-    comparison without copying its fixed-cardinality/RIS formulation:
-
-    * initialization mixes deterministic temporal, group-balanced, guided,
-      and uniform seed sets at every admissible cardinality;
-    * a coverage-directed swap remains active after every group already has a
-      seed and targets the currently least-reached group;
-    * breeding preserves at least one competitive solution per cardinality
-      whenever possible, which is specific to the variable-budget objective.
-
-    The expensive objective vector remains exactly spread, negative seed-set
-    size, and Jain fairness under the common temporal cascade evaluator.
-    """
+    """Mixed initialization and coverage-directed swaps by size layer."""
 
     native_unique_budget_run = True
     hybrid_init_enabled = True
@@ -805,15 +765,7 @@ class MOMSA5NoLayeredSelection(MOMSA5):
 
 
 class MOMSA6(MOMSA5):
-    """Evidence-driven stable MO-MSA.
-
-    V6 retains the supported size-conditioned hybrid initialization but
-    explicitly reserves temporal-only anchors.  It removes cardinality-layered
-    survival and admits a coverage-directed swap only when a structural proxy
-    predicts better service to the least-reached group without a large loss in
-    temporal node quality.  A shared/local Beta tracker can reduce the move
-    probability all the way to zero.
-    """
+    """Conservative coverage swaps with temporal anchor solutions."""
 
     layered_selection_enabled = False
     temporal_anchor_enabled = True

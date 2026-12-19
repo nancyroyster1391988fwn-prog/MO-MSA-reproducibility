@@ -1,4 +1,4 @@
-"""Explicit three-objective TIC adaptations; NOT original-paper reproductions.
+"""Three-objective TIC adaptations of the domain baselines.
 
 CEA-FIM: Ma et al., doi:10.1109/TETC.2024.3403891, Algorithms 1--4.
 SetMOGWO: Razaghi et al., On the Group-Fairness-Aware Influence
@@ -7,7 +7,8 @@ FIMMOGA++: Srinivas et al., doi:10.1109/BIGDATASERVICE70481.2026.00027,
 Algorithms 2--4.
 NAMSA: Bhakta et al., doi:10.1109/ACCESS.2026.3663417, Algorithms 1--2.
 FIMM: Rui et al., doi:10.1109/TKDE.2025.3564283, Algorithms 1--2.
-See BASELINES.md for all changes in objectives, cardinality and survival.
+These are adaptations, not reproductions of the original experiments. See
+BASELINES.md for changes to the objectives, cardinality, and survival rules.
 """
 import numpy as np
 from .algorithms import Optimizer, environmental_selection, trim_archive
@@ -151,13 +152,7 @@ class SetMOGWOMultiobjective(Optimizer):
 
 
 class FIMMOGAPlusMultiobjective(Optimizer):
-    """Operator-level FIMMOGA++ adaptation to the common MO-TIC evaluator.
-
-    The original method uses fixed-cardinality sets, RIS fitness, five
-    objectives and NSGA-III.  This version retains mixed heuristic/random
-    initialization, uniform set crossover, group-aware replacement and
-    NSGA-III survival, while the common evaluator supplies spread/-size/Jain.
-    """
+    """FIMMOGA++ operators with the common spread, size, and Jain objectives."""
 
     native_unique_budget_run=True
 
@@ -356,14 +351,7 @@ class NAMSAMultiobjective(Optimizer):
 
 
 class FIMMWelfareMultiobjective(Optimizer):
-    """Budgeted welfare-greedy FIMM adaptation to temporal MO-TIC.
-
-    The paper's scalable contribution is an unbiased RIS estimator for a
-    fixed-k welfare objective. Temporal reverse sampling is outside the common
-    evaluator, so this adaptation preserves welfare-greedy prefix construction
-    but estimates every proposed prefix with the same TIC simulator used by all
-    methods. The evaluated prefixes form the common three-objective archive.
-    """
+    """Welfare-greedy prefixes evaluated by the common TIC simulator."""
 
     native_unique_budget_run=True
 

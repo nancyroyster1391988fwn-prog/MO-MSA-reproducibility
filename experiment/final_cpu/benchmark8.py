@@ -1,4 +1,4 @@
-"""Formal paired CPU study. Run from repo root via .venv-baselines/Scripts/python.exe experiment/qa_formal.py"""
+"""Run the eight-method paired benchmark."""
 import os
 for key in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS'):
     os.environ[key]='1'

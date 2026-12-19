@@ -1,46 +1,41 @@
-# MO-MSA reproducibility package
+# MO-MSA
 
-This repository contains the final implementation, processed inputs, aggregate
-results and manuscript source for **MO-MSA**, a multiobjective set-search
-algorithm for cost-aware fair influence maximization in temporal networks.
+Code and data for MO-MSA, a multiobjective seed-set search method for temporal
+influence maximization with seed cost and group-coverage fairness.
 
-MO-MSA jointly maximizes temporal influence spread and Jain fairness of group
-coverage while minimizing seed-set size. The final method combines
-variable-cardinality set search, coverage-guided equal-cardinality exchange,
-adjacent-cardinality continuation, conditional prefix expansion and
-budget-aware representative selection.
+The optimization objectives are temporal spread, seed-set size, and the Jain
+index of group coverage. MO-MSA searches seed sets of different sizes in one
+run and selects a small set of solutions for independent reevaluation.
 
 Fairness on public networks is measured across structural communities and does
 not represent demographic fairness.
 
-## Final paper results
+## Experiments
 
-The final paired study contains eight algorithms, nine networks and 30 runs per
-network. Every search receives 336 unique candidate evaluations. Search fitness
-uses 64 cascades and at most 20 representative solutions are validated with
-1,024 fresh cascades.
+The main benchmark compares eight methods on nine networks, with 30 paired runs
+per network. Each run evaluates 336 distinct seed sets with 64 cascades per
+set. Up to 20 selected solutions are then reevaluated with 1,024 new cascades.
 
-The component study contains MO-MSA and six one-component variants. It tests
-temporal initialization, set crossover, fairness-guided exchange,
-adjacent-cardinality continuation, conditional prefix expansion and
-representative selection.
+The component study changes one part of MO-MSA at a time: temporal
+initialization, set crossover, same-size exchange, adjacent-size moves, prefix
+expansion, or representative selection.
 
 Tracked aggregate results are available here:
 
 - `experiment/results/reported/final_benchmark8_30/`
 - `experiment/results/reported/final_components_30/`
 
-The final manuscript, figures and generated LaTeX tables are under `paper/`.
+The manuscript, figures, and generated LaTeX tables are under `paper/`.
 
 ## Repository layout
 
 ```text
 experiment/imexp/                 Algorithms, baselines, diffusion and metrics
-experiment/final_cpu/             Final benchmark and component-study runners
-experiment/results/reported/      Auditable aggregate and run-level metrics
-data/prepared/                     Nine immutable processed inputs
+experiment/final_cpu/             Benchmark and component-study runners
+experiment/results/reported/      Aggregate and run-level metrics
+data/prepared/                     Processed inputs for the nine networks
 data/temporal_sbm/                 Synthetic event lists and group labels
-paper/                             Final LaTeX source, figures, tables and PDF
+paper/                             LaTeX source, figures, tables and PDF
 scripts/                           Dataset and manifest utilities
 ```
 
@@ -65,11 +60,11 @@ python -m pip install -e .
 python -m pytest
 ```
 
-## Reproduce the final CPU studies
+## Run the CPU studies
 
-Build the two strict-time native scanners and launch the resumable runners.
-Detailed commands and output descriptions are in
-`experiment/final_cpu/README.md`.
+Build the two event scanners, then run the benchmark or component study. Both
+runners resume from completed per-run files. See `experiment/final_cpu/README.md`
+for details.
 
 ```powershell
 g++ -O3 -static -shared experiment/final_cpu/stack_scan.cpp -o experiment/final_cpu/qa_scan.dll
@@ -83,16 +78,14 @@ python experiment/final_cpu/component_summary.py
 python experiment/final_cpu/component_plot.py
 ```
 
-The runners save each paired run atomically and skip completed files. The
-validation seed stream is independent of the search stream. The representative
-selection ablation reuses the exact MO-MSA search archive.
+Search and validation use separate random streams. The representative-selection
+ablation uses the same MO-MSA archive, so only the selection rule changes.
 
-## Earlier GPU and scalability protocols
+## Other experiment scripts
 
-The earlier controlled, MathOverflow, communication and scalability runners
-remain under `experiment/` for auditability. WikiTalk is outside the final
-paper experiments. The final reported tables use only the nine datasets and
-protocols identified above.
+The `experiment/` directory also contains GPU and scalability scripts from
+earlier studies. WikiTalk is not part of the nine-network benchmark reported in
+the paper.
 
 ## Scope and licensing
 

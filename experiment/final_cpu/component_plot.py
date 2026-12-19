@@ -1,4 +1,4 @@
-"""Render paired component effects and archive coverage from component30."""
+"""Plot component effects and cardinality coverage."""
 from pathlib import Path
 import os,json
 root=Path(__file__).resolve().parents[2]

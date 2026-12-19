@@ -22,17 +22,17 @@
 \definecolor{inkblue}{HTML}{17496B}
 \definecolor{tealmark}{HTML}{00796B}
 \newcommand{\igd}{\ensuremath{\mathrm{IGD}^{+}}}
-\title{Beyond Spread: Multiobjective Set Search for Cost-Aware Fair Influence Maximization in Temporal Networks\\[3pt]{\large 超越传播规模：面向时间网络中成本感知公平影响最大化的多目标集合搜索}}
+\title{Multiobjective Set Search for Cost-Aware Fair Influence Maximization in Temporal Networks\\[3pt]{\large 时间网络中成本感知公平影响最大化的多目标集合搜索}}
 
-\author[1]{RuiZhang}
+\author[1]{Rui Zhang}
 
-\author[1,*]{YongqiChang}
+\author[1,*]{Yongqi Chang}
 
-\author[1]{QiangLi}
+\author[1]{Qiang Li}
 
-\author[1]{XinchenWang}
+\author[1]{Xinchen Wang}
 
-\author[2]{XiaowanLi}
+\author[2]{Xiaowan Li}
 
 \affil[1]{
 	School of Information Engineering and Artificial Intelligence, Lanzhou University of Finance and Economics,
@@ -67,14 +67,11 @@
 \section{引言（Introduction）}
 \label{sec:introduction}
 
-在现代社会中，信息通过在线社交平台、通信系统和数字协作网络持续影响个体决策与群体行为。
-影响最大化（Influence Maximization, IM）旨在从网络中选择一组具有传播能力的种子节点，
+影响最大化（Influence Maximization, IM）研究如何从网络中选择一组种子节点，
 使信息在给定扩散机制下触达尽可能多的用户
 \cite{domingos2001mining,kempe2003maximizing}。
-该问题广泛存在于病毒式营销、公共卫生宣传、教育资源推广、应急信息发布和内容推荐等场景。
-例如，公共卫生机构需要在有限干预资源下选择少量社区参与者传播疾病预防信息；
-应急管理部门需要借助关键用户将预警及时传递到不同地区；
-企业则希望以较低推广成本覆盖具有不同兴趣和结构位置的潜在用户
+这类选择出现在公共卫生宣传、应急信息发布和产品推广等场景：实施者通常只能联系少量用户，
+但又希望信息能够覆盖不同地区或社群
 \cite{tsang2019group,rui2025scalablefair,zhao2026aspect}。
 
 经典IM研究主要建立在独立级联和线性阈值模型之上。
@@ -82,15 +79,12 @@ Kempe等证明了标准IM问题的NP难性质，并利用传播函数的单调�
 \cite{kempe2003maximizing}。
 随后，CELF延迟贪心和反向影响采样等方法显著降低了传播增益估计的计算成本
 \cite{leskovec2007costeffective,borgs2014maximizing,tang2014influence,tang2015influence}。
-近期研究进一步将社区结构、局部--全局节点信息和进化搜索引入种子选择，
-以适应大规模、复杂或多层网络
+近期研究又将社区结构、局部与全局节点信息以及进化搜索用于种子选择
 \cite{roy2025memetic,yang2025asynchronous,zhang2026asvea,yang2026lgiea}。
-然而，上述方法大多以总传播规模作为唯一目标，通常预先固定种子数量，
-并将不同时间发生的交互聚合为静态连接。
-这种建模方式难以同时回答三个实际问题：信息能否沿真实时间顺序传播，
-获得额外覆盖需要付出多少种子成本，以及传播收益能否在不同群体之间得到合理分配。
+这些方法大多以总传播规模为目标，预先固定种子数量，并把不同时刻的交互聚合为静态连接。
+因此，事件次序、种子成本和群体间的覆盖差异往往不能在同一模型中比较。
 
-首先，现实网络中的连接并非始终有效，而是在特定时刻发生。
+现实网络中的连接并非始终有效，而是在特定时刻发生。
 静态聚合图中存在的路径只有在相邻事件满足时间递增关系时才可用于传播。
 因此，静态高度节点未必是有效的时间种子：其大量交互可能出现得过晚，
 或发生在前驱节点尚未激活之前。
@@ -98,10 +92,10 @@ Kempe等证明了标准IM问题的NP难性质，并利用传播函数的单调�
 \cite{erkol2020temporal,yanchenko2024review}。
 近期工作还分别研究了演化网络中的群体影响、跨快照的影响持续性以及带时间衰减的扩散模型
 \cite{ma2025manyhands,chang2026persistence,zhang2026temporaldecay}。
-尽管这些研究提高了传播建模的真实性，现有时间IM方法仍主要关注传播规模，
+这些工作保留了更多时间信息，但现有时间IM方法仍主要关注传播规模，
 较少同时处理种子成本和群体公平性。
 
-其次，仅最大化总体传播可能继承甚至放大网络中的结构不均衡。
+仅最大化总体传播还可能继承网络中的结构不均衡。
 当多数群体拥有更多节点、更密集的内部连接或更高的事件活跃度时，
 传播最大化算法倾向于将种子集中在网络核心，
 使少数群体或边缘社区长期处于较低覆盖水平
@@ -115,47 +109,45 @@ Rui等进一步利用无偏估计器提高公平IM在大规模网络上的可扩
 \cite{rui2025scalablefair}，
 Zhao等则将社区公平扩展到多信息方面的均衡传播
 \cite{zhao2026aspect}。
-这些进展说明公平性已成为IM不可忽略的决策维度，
-但多数模型仍在静态网络和固定种子预算下求解。
+不过，多数公平IM模型仍在静态网络和固定种子预算下求解。
 
-再次，固定种子数会掩盖传播收益与实施成本之间的折中。
+固定种子数也会掩盖传播收益与实施成本之间的折中。
 在实际干预中，每个种子节点都可能对应招募、培训、激励或沟通成本。
 两个种子集合即使获得相近的传播覆盖，规模更小的集合通常更具实施价值。
 近期多目标研究开始同时考虑传播规模和种子选择成本
 \cite{qu2026hypergraph,bhakta2026namsa}，
 公平IM研究也逐渐采用Pareto前沿呈现传播与群体收益之间的冲突
 \cite{razaghi2023group,srinivas2026fimmoga,zhao2026aspect}。
-然而，现有工作尚未充分解决这样一个交叉问题：
-如何在具有严格时间因果关系的网络中，允许种子规模随解而变化，
-并同时优化传播覆盖、实施成本和群体覆盖公平性。
+本文关注由此产生的问题：在保留严格时间次序的网络中，允许种子规模随方案变化，
+并同时比较传播覆盖、实施成本和群体覆盖公平性。
 
 以一次社区信息推广为例，若某用户的大多数交互发生在传播窗口末端，即使其静态出度很高，接收者也可能没有时间继续转发。若两个社区的规模相差十倍，向两个社区投放相同数量的种子也未必能使相近比例的成员收到信息。决策者因此需要比较不同种子数量下实际能够触达的人数，以及这些触达机会在群体间的分布。
 
-为填补这一缺口，本文研究时间网络中的成本感知公平影响最大化问题。
+据此，本文研究时间网络中的成本感知公平影响最大化问题。
 给定有向时间事件网络、群体划分和种子预算上限，
 本文不预先规定必须使用的种子数量，而是同时最大化期望传播规模和群体覆盖Jain公平指数，
 并最小化实际种子集合规模。
 由于三个目标之间存在内在冲突，本文采用Pareto优化而非固定权重加和，
 从而为不同预算与公平偏好的决策者保留多种非支配方案。
 
-针对该问题，本文提出多目标多策略集合搜索算法MO--MSA。
+本文采用多目标多策略集合搜索算法MO--MSA求解上述问题。
 MO--MSA按种子规模组织候选搜索。其依据是，在本文采用的时间级联条件下，即使某个种子规模只能带来很小的额外传播收益，该规模仍有方案属于真实Pareto前沿。交叉时若对每个节点独立决定是否继承，子代规模往往集中在双亲规模的中部。MO--MSA将选择种子数量与选择具体节点分开，使双亲规模之间的每一层都有相同的采样机会。随后，集合增删允许搜索改变成本，节点交换用于在给定成本下调整传播与公平。
 
-搜索得到的方案还要经过高精度复核。若候选密集的规模占用大部分复核名额，资源受限的使用者可能找不到合适方案。为此，本文按种子规模分配权重，比较用一个方案替代另一个方案时的传播损失、公平损失和额外成本。该规则只读本次搜索档案，复核数据不参与搜索或筛选。
-同时，本文以不同种子集合的实际扩散评价次数作为统一预算，
+搜索结束后还需从档案中选出少量方案进行高精度复核。若候选较多的规模占用大部分名额，其他成本层可能没有方案进入复核。本文因而按种子规模分配权重，并同时计算方案替代造成的传播损失、公平损失和额外成本。筛选只使用当次搜索档案，复核数据不参与搜索或选择。
+实验以不同种子集合的实际扩散评价次数作为统一预算，
 并用独立的大样本Monte Carlo级联重新验证最终代表解，
 以减少重复候选和随机搜索偏差对算法比较的影响。
 
-本文最重要的贡献概括如下。
+本文的主要工作如下。
 
 \begin{itemize}
-    \item \textbf{刻画三目标时间传播问题的前沿结构。}
+    \item \textbf{给出三目标时间传播问题的前沿性质。}
     本文给出相邻种子规模之间最大期望传播量的严格增量下界，进而证明每个可行规模均含有Pareto最优解。该结果说明，限制搜索只在单一固定规模内进行，会系统性地遗漏其他成本水平的有效方案。
 
-    \item \textbf{围绕种子规模组织候选生成与代表解选择。}
+    \item \textbf{按种子规模组织候选生成和代表解选择。}
     本文证明，先选规模再重组节点可以最大化亲本规模区间内最小的单层采样概率。MO--MSA进一步利用实测覆盖率引导节点交换与相邻规模增删，并以分层加权的有向损失筛选代表解。固定极端解后，降低该损失的边际收益随代表集扩张而递减。
 
-    \item \textbf{分别检验搜索质量和最终选择的贡献。}
+    \item \textbf{分别检验搜索组件和代表解选择。}
     在九个网络上分别检验初始化、交叉、同规模交换、相邻规模增删、条件扩展与代表解筛选。对照交叉算子的采样概率与完整运行的复核结果，并固定搜索档案检验筛选规则。
 \end{itemize}
 
@@ -165,34 +157,34 @@ MO--MSA按种子规模组织候选搜索。其依据是，在本文采用的时�
 \section{相关工作（Related Work）}
 \label{sec:related_work}
 
-本节从两个方面梳理相关研究。公平性与种子成本决定哪些传播方案值得比较，时间扩散与集合搜索则决定如何产生和评价这些方案。
+相关研究主要涉及公平与成本感知影响最大化、时间网络中的种子选择，以及多目标搜索档案的压缩。
 
 \subsection{公平与成本感知影响最大化}
 \label{subsec:related_fair_cost}
 
-公平影响最大化的核心问题，是避免仅追求总传播规模时所产生的结构性偏置。由于多数群体、网络核心或高活跃社区通常贡献更多边际传播收益，传统方法容易将种子及后续激活集中于这些区域，使弱连接群体在全局覆盖率较高的情况下仍然处于低覆盖状态。近期研究因此逐渐从单一传播目标转向同时刻画传播效率与群体受益差异。
+公平影响最大化考虑总传播规模之外的群体覆盖差异。多数群体、网络核心或高活跃社区通常具有较大的边际传播收益，传统方法因而容易把种子和后续激活集中在这些区域。全局覆盖率较高时，弱连接群体仍可能覆盖不足。
 
 群体的定义会改变公平收益的计算。Wei等与Chen和Rezaeipanah分别研究了重叠社区中的公平传播及其可扩展优化\cite{wei2025overlap,chen2025sfimco}。当一个节点属于多个社区时，激活该节点可能同时改变多个社区的覆盖率。本文的实验采用互斥分组，每个节点只计入一个群体，因而群体覆盖率的解释限于这一划分。
 
-Rui等提出带无偏估计器的可扩展公平影响最大化算法，通过改进公平收益估计降低大规模网络上的采样负担，说明公平约束并不必然以牺牲可扩展性为代价\cite{rui2025scalablefair}。Zhang等研究多群体公平约束下的影响最大化，将不同群体的覆盖要求直接纳入可行性条件，从而为具有明确最低服务标准的应用提供理论与算法支持\cite{zhang2025fairnessconstrained}。这类约束式方法适合公平阈值已经由决策者给定的场景，但当阈值难以预先确定，或者公平性与传播规模之间存在连续折中关系时，单一可行解难以完整展示决策空间。
+Rui等利用无偏估计器降低大规模公平IM的采样开销\cite{rui2025scalablefair}。Zhang等则把多群体覆盖要求写入可行性条件\cite{zhang2025fairnessconstrained}。约束式方法适用于公平阈值已经确定的任务；当阈值未知或传播与公平之间存在连续折中关系时，Pareto解集更便于比较不同选择。
 
 针对种子选择过程，Meena等采用学习自动机，Saxena等则在DQ4FairIM中使用深度强化学习\cite{meena2025automata,saxena2026dq4fairim}。Osmani等通过多目标进化搜索考察公平性与传播规模之间的折中\cite{osmani2026balance}。如果决策者还可以调整种子数量，就需要进一步比较增加一个种子带来的传播和公平收益。
 
-Zhao等将社区公平和信息方面公平同时纳入影响最大化，并利用多目标离散树种算法产生均衡的Pareto解集\cite{zhao2026aspect}。该研究表明，公平并非传播规模之外的附加诊断指标，而可以作为搜索过程中的独立优化维度。然而，其种子预算仍以固定基数给定，网络也未显式保留交互事件的时间顺序。另一方面，Qu等在超图影响最大化中同时考虑传播收益与种子选择成本，使算法能够搜索不同资源水平下的非支配方案\cite{qu2026hypergraph}。该工作强化了成本作为优化目标的必要性，但超边上的扩散机制与按时间排序的成对交互不同，也未直接处理群体覆盖公平。Czuba和Bródka研究了多层网络中预算约束下的种子排序改进\cite{czuba2025rank}。本文将种子数直接作为第三个目标，使同一次搜索可以为不同预算提供候选集合。
+Zhao等把社区公平和信息方面公平同时作为目标，并用多目标离散树种算法生成Pareto解集\cite{zhao2026aspect}，但其种子数仍固定，网络也未保留事件次序。Qu等在超图影响最大化中同时优化传播收益与种子成本\cite{qu2026hypergraph}；其扩散机制不同于按时间排序的成对交互，也未直接处理群体覆盖公平。Czuba和Bródka研究了多层网络中预算约束下的种子排序\cite{czuba2025rank}。本文直接把种子数作为第三个目标，以便一次搜索产生多个预算水平的候选方案。
 
 \subsection{时间网络与进化式种子集合优化}
 \label{subsec:related_temporal_evolutionary}
 
-时间网络中的边只在特定时刻发生，因而静态聚合图上的可达路径不一定对应真实可传播路径。Yanchenko等的综述系统总结了时间网络影响最大化在网络表示、扩散模型和种子选择方面的进展，并指出事件次序、观察窗口与时间分辨率会共同改变节点影响力\cite{yanchenko2024review}。在演化网络场景中，Ma等进一步研究群体协同作用对影响传播的贡献，强调多个节点之间的互补关系会随网络状态变化，单节点静态排序难以稳定识别高质量种子集合\cite{ma2025manyhands}。Chang等将研究目标从最终覆盖扩展到跨时间段的影响持续性，揭示“传播得广”与“保持得久”并非等价目标\cite{chang2026persistence}；Zhang等则结合时间衰减和双网络表示，使近期交互与结构关系在扩散估计中承担不同作用\cite{zhang2026temporaldecay}。
+时间网络中的边只在特定时刻发生，静态聚合图上的可达路径不一定能够传播。Yanchenko等综述了时间网络IM的网络表示、扩散模型和种子选择方法，并指出事件次序、观察窗口与时间分辨率都会改变节点影响力\cite{yanchenko2024review}。Ma等研究演化网络中群体协同对传播的影响\cite{ma2025manyhands}。Chang等考察跨时间段的影响持续性\cite{chang2026persistence}；Zhang等结合时间衰减和双网络表示，区分近期交互与结构关系的作用\cite{zhang2026temporaldecay}。
 
 时间信息的可用范围也决定了搜索问题的形式。Yanchenko提出用贝叶斯优化选择时间网络中的种子\cite{yanchenko2025bopim}。Zhang和Fu研究有限时间范围内多条传播路径的边际覆盖\cite{zhang2026multipath}，Zahoor等则把预测纳入流式时间网络的种子选择\cite{zahoor2026forecast}。本文采用离线设置，固定评价窗口内的事件序列。即使两个集合在聚合图上可达的节点相同，事件先后次序也可能使它们在窗口结束时具有不同的群体覆盖率。
 
-进化计算为离散、非凸且难以获得精确梯度的种子选择问题提供了灵活的搜索机制。Roy和Pan将社区结构嵌入模因算法，通过全局种子组合与局部改进协同提升大规模网络中的传播质量\cite{roy2025memetic}。Yang等面向多层网络设计异步分布式协同进化方法，将复杂决策空间分解后并行优化，改善了多层种子选择的可扩展性\cite{yang2025asynchronous}。这些研究显示，结构先验、集合级变异和协同搜索能够有效缩小候选空间；但其搜索算子主要针对固定长度编码或特定网络结构，评价次数也常与重复候选和随机模拟次数混合计算，因而难以直接比较不同算法在同等信息预算下的搜索效率。
+种子选择是离散、非凸的组合问题，难以获得精确梯度。Roy和Pan将社区结构嵌入模因算法，并结合全局组合与局部改进\cite{roy2025memetic}。Yang等为多层网络设计异步分布式协同进化方法\cite{yang2025asynchronous}。这些方法利用结构先验或问题分解缩小搜索范围，但其算子多面向固定种子数或特定网络结构。部分研究还把重复候选与随机模拟次数计入同一预算，难以直接比较算法在相同候选评价数下的表现。
 
 \subsection{搜索档案与代表解选择}
 进化过程中，档案决定了哪些历史方案可以继续引导搜索。Zeng等将聚类存档与自适应搜索相结合\cite{zeng2026archive}。搜索结束后，若独立复核的名额少于档案中的候选数，还需从档案中选取一个子集。已有方法以Riesz能量衡量子集的分散程度，或通过局部搜索提高子集的超体积\cite{falcon2026riesz,nan2025subset}。对于有预算上限的使用者，即便两个方案的传播和公平表现接近，多用一个种子也可能使替代方案超出预算。本文因此将额外成本纳入有向替代损失，并为不同种子规模分配相同的总权重。
 
-上述方法分别为群体公平、成本优化和时间传播提供了基础。本文关注三者同时存在时的种子选择问题。在同一条时间事件序列上，算法需要比较不同大小的集合，并根据各群体在级联结束时的相对覆盖率判断传播是否均衡。为此，本文在搜索阶段保留可变基数，在评价阶段统一时间扩散模型，在比较阶段统一不同候选集合的评价次数。
+本文把上述三个方面放在同一问题中处理：在同一时间事件序列上比较不同大小的种子集合，并按级联结束时各群体的相对覆盖率评价公平性。搜索保留可变基数，所有方法使用相同的时间扩散模型和候选集合评价预算。
 
 % =========================================================
 % Section 3: Problem Formulation (compact revision)
@@ -516,12 +508,12 @@ G(y\mid R)&=D(R)-D(R\cup\{y\})=\sum_{x\in\mathcal A}w_x[b_x(R)-d(x,y)]_+.
 
 \section{实验与结果（Experiments and Results）}
 \label{sec:experimental_results}
-本文在相同评价预算与筛选规则下比较八种方法，随后考察逐层扩展、相邻规模增删、代表解选择和交叉机制。
+实验先在相同评价预算下比较八种方法，再分别分析各搜索组件和代表解选择。
 \subsection{实验设置}
 \label{subsec:experimental_setting_compact}
 
 \paragraph{数据集。}
-主实验包含五个受控时间网络和一个公开的真实MathOverflow交互网络。五个受控网络分别刻画群体规模均衡、显著不均衡、时间异质、中度不均衡和极端不均衡结构。MathOverflow保留官方档案中的全部非自环有向时间事件，不截断节点；在完整加权聚合图上执行确定性Louvain社区检测，将六个最大社区分别保留，其余社区合并为Other，从而得到七个结构群体。该设置用于评价算法在万级节点、长时间跨度和真实交互异质性下的表现，属于离线、全观测网络实验。扩展验证使用AskUbuntu、SuperUser和Reddit-Hyperlinks三个公开有向通信网络；这些网络以前$20\%$事件确定活跃节点并构造Louvain结构社区，其余$80\%$事件用于扩散评价。表~\ref{tab:datasets_compact}列出全部九个网络。本文的公平性仅表示给定结构群体之间的覆盖均衡，不代表人口统计公平。
+实验使用五个受控时间网络和四个公开网络。五个受控网络分别包含群体规模均衡、显著不均衡、时间异质、中度不均衡和极端不均衡结构。MathOverflow保留官方档案中的全部非自环有向时间事件，不截断节点；在完整加权聚合图上执行确定性Louvain社区检测，保留六个最大社区，其余社区合并为Other，共得到七个结构群体。AskUbuntu、SuperUser和Reddit-Hyperlinks用于扩展验证：各网络以前$20\%$事件确定活跃节点并构造Louvain结构社区，其余$80\%$事件用于扩散评价。表~\ref{tab:datasets_compact}列出九个网络。这里的公平性只表示给定结构群体之间的覆盖均衡，不代表人口统计公平。
 
 \begin{table*}[t]
 	\centering
@@ -549,7 +541,7 @@ G(y\mid R)&=D(R)-D(R\cup\{y\})=\sum_{x\in\mathcal A}w_x[b_x(R)-d(x,y)]_+.
 为保留全部已标注群体，Imbalanced和Temporal各补入一个无事件的已标注节点。九个网络的输入事件传播概率均为0.1。MathOverflow在预设概率网格上选中了上界0.1，此时单种子中位传播比例仅为0.3656\%，低于原定10\%目标。这里的比较均以给定传播强度为条件。
 
 \subsection{对照与消融设计}
-实验协议在运行前划分六个主网络和三个扩展网络，确认阶段使用新的30组随机种子，开发阶段的运行未纳入统计。相同网络和运行编号下，各方法共用配对种子，复核以搜索种子加100,000为根种子，派生8个各含128次级联的随机流。八种方法在九个网络上共完成2,160次运行，每次均达到336个不同集合的评价预算，无失败或提前停滞。每次运行最多使用$336\times64+20\times1024=41{,}984$次级联。表~\ref{tab:protocol_compact}中的种群规模适用于种群式算法。实验在CPU上运行，按事件时间顺序模拟传播，同一时刻新激活的节点只能在后续时刻传播。各方法共享复核场景，相同集合合并复核。表中分方法计时包括搜索与代表解选择，共享复核仅记录整组时间。
+六个主网络和三个扩展网络在正式运行前已经确定。正式实验使用30组新随机种子，开发阶段结果不纳入统计。同一网络和运行编号下，各方法共用配对种子；复核以搜索种子加100,000为根种子，派生8个各含128次级联的随机流。八种方法在九个网络上共完成2,160次运行，均达到336个不同集合的评价预算，没有失败或提前停止。每次运行至多使用$336\times64+20\times1024=41{,}984$次级联。表~\ref{tab:protocol_compact}中的种群规模只适用于种群式算法。实验在CPU上按事件次序模拟传播，同一时刻新激活的节点只能在后续时刻继续传播。各方法共享复核场景，相同集合只复核一次。表中分方法计时包括搜索与代表解选择，共享复核时间按整组记录。
 \begin{table}[t]
 	\centering
 	\caption{统一实验参数。}
@@ -617,7 +609,7 @@ FIMMOGA++-MO-TIC保留混合初始化、集合交叉、群体感知替换及NSGA
 \label{fig:pareto_fronts_formal}
 \end{figure*}
 
-图~\ref{fig:pareto_fronts_formal}从三维目标空间展示了主网络上的代表解分布。红色点在不同种子成本层上覆盖了较宽的传播--公平折中区域，尤其在不均衡和时间异质网络中更接近高覆盖率、高公平性区域。该图用于解释 HV 和 \igd{} 的整体差异，具体数值仍以表~\ref{tab:primary}和表~\ref{tab:primaryB}为准。
+图~\ref{fig:pareto_fronts_formal}给出六个主网络上的代表解。MO--MSA在多个种子成本层都有解，并在不均衡和时间异质网络中覆盖了较多高传播、高公平区域。HV和\igd{}的数值见表~\ref{tab:primary}和表~\ref{tab:primaryB}。
 
 表~\ref{tab:ranks}汇总了各网络的排名与配对检验。FIMMOGA++在九个网络上两项指标的平均名次均居第二。Welfare的HV平均名次在六个主网络上为6.167，在三个扩展网络上为2.000。
 \begin{table}[H]\centering\footnotesize
@@ -703,16 +695,16 @@ xlabel={种子数量上限},xtick={1,5,10,15,20},xmin=1,xmax=20,ymin=0,ymajorgri
 该检验固定亲本集合并隔离交叉步骤。档案内等权枚举与演化过程中的领导者抽样分布不同，档案外集合也可能已进入评价缓存。集合对共享节点和亲本，不能视作独立重复实验。表中层数描述完整NoPrefix的实际输出，不能归因于交叉单项。图~\ref{fig:components}的SetCross对照进一步检验了最终前沿。集合交叉提高低成本端的采样概率，但在本次等预算实验中，这一性质未转化为统计上显著的最终指标优势。
 
 \section{讨论与未来工作（Discussion and Future Work）}
-\subsection{主要发现与决策含义}
-命题1给出了保留多个成本层的理论依据。实验中，逐层扩展在三个问答网络上改善了前沿质量，强制扩展却在五个受控网络上挤占了常规演化的评价预算，并使两项指标退化。Reddit上的结果表明，仅凭初始单种子覆盖率和均衡性仍可能错过扩展机会。后续可在独立网络上检验阈值的敏感性。
+\subsection{结果解释}
+命题1说明了为什么需要保留多个成本层。实验中，逐层扩展改善了三个问答网络的前沿质量，但强制扩展会挤占常规演化的评价预算，并使五个受控网络的两项指标下降。Reddit的结果则说明，当前依据单种子覆盖率和均衡性设置的触发条件仍可能漏掉适合扩展的网络。该阈值还需要在独立网络上验证。
 
 当预算可以变化时，保留多个成本层允许使用者按资源选择方案。若实际任务只允许固定数量的种子，则应在该层直接比较传播、Jain指数和最低群体覆盖率。图~\ref{fig:reach}中的不同预算可能对应不同的优选方法，整条前沿的排名不足以决定具体部署方案。
 
-\subsection{解释边界与未来工作}
+\subsection{局限与后续研究}
 触发阈值的开发和正式评价使用相同网络，新的随机种子用于检验运行稳定性，跨网络泛化仍需独立验证。公平目标衡量给定群体间的相对覆盖。来自结构社区的标签不能用来推断人口统计公平，较高Jain指数也不保证所有群体获得足够的绝对覆盖。五个受控网络各自仅有一个固定实例，确认阶段的新随机种子主要检验重复运行的稳定性。经验参考前沿受参评方法影响，独立复核能够降低估计噪声，但无法验证真实最优性。分层选择与\igd{}均使用有向距离，本文同时报告HV与预算覆盖，便于检验改善能否体现在其他指标上。
 
-命题2只约束交叉产生的中间集合。分层选择的边际收益递减性质仅对固定档案上的替代损失成立。两者都未给出整个演化算法的收敛保证。后续可在独立网络实例上控制其他搜索环节，分别改变交叉规则、复核容量和传播概率，检验哪些条件下采样机会可转化为最终的传播或公平收益。
-后续研究首先应扩展到持续到达事件的动态或在线影响最大化，使时间先验、种子集合和Pareto档案能够随网络演化增量更新。其次，可将统一种子成本推广为节点特异成本、分阶段预算和资源容量约束，以适应真实干预中不同用户招募代价不相等的情况。公平建模还需要支持重叠群体、软成员关系和不确定群体标签，并将Jain均衡性与最低覆盖约束或稳健福利目标结合。
+命题2只约束交叉产生的中间集合。分层选择的边际收益递减性质仅对固定档案上的替代损失成立。两者都未给出整个演化算法的收敛保证。后续实验可在独立网络实例上控制其他搜索环节，分别改变交叉规则、复核容量和传播概率，考察规模采样优势在什么条件下会改善最终传播或公平指标。
+方法也可扩展到事件持续到达的在线环境，使时间先验、种子集合和Pareto档案随网络更新。进一步的成本模型可以允许节点特异成本、分阶段预算和资源容量约束。对于公平性，还需考虑重叠群体、软成员关系和不确定标签，并把Jain指数与最低覆盖约束或稳健福利目标结合起来。
 \section{Declarations}
 
 \begin{itemize}
@@ -722,7 +714,7 @@ xlabel={种子数量上限},xtick={1,5,10,15,20},xmin=1,xmax=20,ymin=0,ymajorgri
 	\item Consent for Publication: Not applicable.
 	\item \textbf{Data Availability:} The five controlled temporal SBM networks used in the main experiments were generated synthetically with the fixed group sizes, random seeds, and generation parameters recorded in the experiment protocol. The MathOverflow temporal interaction network was obtained from the \href{https://snap.stanford.edu/data/sx-mathoverflow.html}{Stanford Network Analysis Project (SNAP)}; all 24,759 nodes and 390,441 non-self directed temporal events were retained, and seven structural groups were constructed by preserving the six largest Louvain communities and merging the remainder. The three extension networks were also obtained from SNAP: \href{https://snap.stanford.edu/data/sx-askubuntu.txt.gz}{AskUbuntu}, \href{https://snap.stanford.edu/data/sx-superuser.txt.gz}{SuperUser}, and \href{https://snap.stanford.edu/data/soc-redditHyperlinks-body.tsv}{Reddit-Hyperlinks Body}. For the extension analysis, the chronologically earliest 20\% of events were used to determine active nodes and construct structural communities, and the remaining 80\% were used for diffusion evaluation.
 	\item Materials Availability: Not applicable.
-    \item \textbf{Code Availability:} The supplementary material includes the frozen search and selection code, the verification script and the tables for this study. The \href{https://github.com/nancyroyster1391988fwn-prog/MO-MSA-reproducibility}{project repository} documents the earlier benchmark implementation.
+    \item \textbf{Code Availability:} The frozen search and selection code, verification scripts, processed inputs, aggregate results, and manuscript source are available in the \href{https://github.com/nancyroyster1391988fwn-prog/MO-MSA-reproducibility}{project repository}.
 	\item Author Contributions: Z.R. conceptualized the research and supervised the overall study. C.Y.Q. developed the core algorithm, conducted the main experiments, and served as the corresponding author. L.Q. supervised the experimental process, reviewed the initial draft, and proofread the final manuscript. W.X.C. performed the literature review and assisted with manuscript refinement and structural consistency. L.X.W. contributed to the original illustrations and revised the manuscript for language clarity. All authors reviewed and approved the final version of the manuscript.
 	
 \end{itemize}

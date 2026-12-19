@@ -1,4 +1,4 @@
-"""Formal paired CPU study. Run from repo root via .venv-baselines/Scripts/python.exe experiment/component30.py"""
+"""Run the paired component study."""
 import os
 for key in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS'):
     os.environ[key]='1'
@@ -25,7 +25,7 @@ from copy import copy
 from imexp.algorithms import MOMSA2, environmental_selection
 
 class StaticInit(Prefix):
-    """Remove time discount only in the scores used to initialize the population."""
+    """Rank initialization nodes without time discounting."""
     def initialize(self):
         proxy = copy(self.ev)
         proxy.network = copy(self.ev.network)
@@ -54,8 +54,7 @@ class NoAdjacent(Prefix):
     def _offspring(self,parent,leader,progress):
         return MOMSA2._offspring(self,parent,leader,progress)
 
-# Replace only the crossover block in the inherited ordinary proposal.
-# Each process runs one optimizer at a time. Restore the method even at budget exit.
+# SetCross changes only the crossover used by an ordinary proposal.
 from contextlib import contextmanager
 @contextmanager
 def crossover(method):

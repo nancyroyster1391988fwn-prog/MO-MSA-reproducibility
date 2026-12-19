@@ -1,15 +1,15 @@
-"""Budget envelope preservation for variable-cardinality MO-TIC."""
+"""Representative selection and adaptive neighboring-size moves."""
 import numpy as np
 from .momsa8 import MOMSA8
 from .momsa7 import NoDeficitInit
 
 
 def representatives(front, limit, n, budget):
-    """Greedily reduce directed loss to this method's own search archive."""
+    """Select at most ``limit`` solutions by weighted directed loss."""
     if len(front) <= limit:
         return list(front)
     f = np.array([c.fitness for c in front]) / [n, budget, 1.]
-    # Rows are targets. Extra cost or lower reach/fairness incurs loss.
+    # loss[i, j] is the loss from representing solution i by solution j.
     loss = np.linalg.norm(np.maximum(f[:, None] - f[None, :], 0), axis=2)
     sizes = np.rint(-budget*f[:, 1]).astype(int)
     weights = 1 / np.bincount(sizes)[sizes]
@@ -29,7 +29,7 @@ def representatives(front, limit, n, budget):
 
 
 class MOMSA9(MOMSA8):
-    """Measure same-budget progress against all cheaper sets, then adapt."""
+    """Adapt the rate of neighboring-size proposals from recent successes."""
     adaptive = True
     dual = True
 
@@ -53,7 +53,7 @@ class MOMSA9(MOMSA8):
         if self.rng.random() < prob:
             width = self.budget - 1
             pos = self.cursor % (2*width)
-            # Alternate focus on successive visits to each directed transition.
+            # Alternate reach- and fairness-oriented guides.
             reach = self.dual and (self.cursor//(2*width) + pos) % 2 == 1
             self.cursor += 1
             step = 1 if pos < width else -1
@@ -82,8 +82,7 @@ class MOMSA9(MOMSA8):
         k = int(genes.sum())
         prior = [c.fitness for c in self.cache.values() if -c.fitness[1] <= k]
         c = super().evaluate(genes)
-        # A successful proposal is not weakly dominated by any earlier
-        # solution with equal or lower cost. Never query validation data.
+        # Success is measured against previously evaluated sets of no greater cost.
         if c.genes.tobytes() == key:
             success = not any(f[0] >= c.fitness[0] and f[2] >= c.fitness[2] for f in prior)
             _, mode, prob = pending

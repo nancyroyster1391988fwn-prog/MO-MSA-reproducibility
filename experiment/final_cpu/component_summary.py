@@ -1,4 +1,4 @@
-"""Audit all paired jobs, then compute pooled indicators and Holm tests."""
+"""Summarize the component study and run the paired tests."""
 from component30 import np,json,out,names,methods,path,load,freeze,sha
 from imexp.metrics import hypervolume_min,igd_plus,nondominated
 from scipy.stats import wilcoxon

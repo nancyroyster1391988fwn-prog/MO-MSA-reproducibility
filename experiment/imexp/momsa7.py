@@ -1,4 +1,4 @@
-"""Budget-matched temporal search. Proxies only propose sets, never score them."""
+"""Coverage-guided moves for temporal seed-set search."""
 import numpy as np
 
 from .algorithms import MOMSA6NoCoverageSwap, trim_archive
@@ -21,8 +21,8 @@ class MOMSA7(MOMSA6NoCoverageSwap):
         w = net.probability[keep].astype(float)
         if len(t):
             w *= 1 - .75 * (t - t.min()) / max(np.ptp(t), 1.)
-        # Expected direct service with independent retries, discounted for
-        # late events. Count each destination at most once per source.
+        # Approximate one-hop coverage. Repeated contacts with the same target
+        # are combined before the group totals are formed.
         edges, inv = np.unique(src.astype(np.int64)*self.n + dst, return_inverse=True)
         miss = np.ones(len(edges))
         np.multiply.at(miss, inv, 1 - np.clip(w, 0, 1))
@@ -56,8 +56,7 @@ class MOMSA7(MOMSA6NoCoverageSwap):
         return np.asarray(chosen)
 
     def _exchange(self, parent):
-        # Use the measured coverage of this exact set, never an unevaluated
-        # crossover child's coverage inferred from a different-sized guide.
+        # The exchange starts from the measured group coverage of its parent.
         rates = self.coverage_cache[parent.genes.tobytes()]
         selected = np.flatnonzero(parent.genes)
         pool = self.pool[parent.genes[self.pool] == 0]

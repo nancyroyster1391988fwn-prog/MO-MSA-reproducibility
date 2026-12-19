@@ -1,4 +1,4 @@
-"""Shared unique-evaluation budget and external reporting archive."""
+"""Evaluation-budget wrapper shared by all benchmark methods."""
 from .algorithms import environmental_selection, trim_archive
 
 
@@ -11,11 +11,10 @@ class _SearchStalled(Exception):
 
 
 def run_unique_budget(optimizer,limit):
-    """Stop at limit expensive evaluations or audited proposal-cap stagnation.
+    """Run until ``limit`` distinct sets have been evaluated.
 
-    Cache hits are free but proposal count is audited. Final reporting archive
-    is built from all evaluated solutions for EVERY algorithm. Breeding rules
-    and native internal archives remain those of each algorithm.
+    Repeated proposals do not consume the evaluation budget. A proposal cap
+    prevents an optimizer from looping when it cannot find a new set.
     """
     if limit<optimizer.pop_size:
         raise ValueError('Unique budget must cover initialization')

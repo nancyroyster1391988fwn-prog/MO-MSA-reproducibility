@@ -1,14 +1,13 @@
-# Final CPU studies
+# Paired CPU studies
 
-This directory contains the exact paired CPU protocol used for the final
-eight-method benchmark and six-component ablation study.  It uses the nine
-prepared inputs tracked under `data/prepared/`.
+These scripts run the eight-method benchmark and the component study on the
+nine inputs under `data/prepared/`.
 
-All methods receive 336 unique search evaluations with 64 cascades per search
-evaluation.  At most 20 representative sets are reevaluated with 1,024 fresh
-cascades.  Methods in the same run share random live-edge worlds.
+Each method receives 336 distinct search evaluations with 64 cascades per
+evaluation. At most 20 representative sets are reevaluated with 1,024 new
+cascades. Methods in a paired run share the same live-edge samples.
 
-## Build the strict-time scanners
+## Build the event scanners
 
 On Windows with MinGW-w64:
 
@@ -22,7 +21,7 @@ attribute from `qa_batch.cpp` if required by the local compiler.
 
 ## Run the studies
 
-Run from the repository root.  Each script writes atomic per-run JSON files
+Run from the repository root. Each script writes atomic per-run JSON files
 under its local `results/` directory and resumes completed runs.
 
 ```powershell
@@ -40,7 +39,7 @@ temporal initialization, set crossover, fairness-guided equal-cardinality
 exchange, adjacent-cardinality continuation, conditional prefix expansion and
 budget-aware representative selection.
 
-Aggregate outputs from the reported runs are tracked in
+Aggregate outputs used by the paper are tracked in
 `experiment/results/reported/final_benchmark8_30/` and
-`experiment/results/reported/final_components_30/`.  Per-candidate checkpoints
-are intentionally excluded from Git.
+`experiment/results/reported/final_components_30/`. Per-candidate checkpoints
+are excluded from Git because of their size.

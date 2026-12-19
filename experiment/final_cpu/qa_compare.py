@@ -1,4 +1,4 @@
-"""Strict-time CPU evaluator shared by the final studies."""
+"""CPU evaluator shared by the paired studies."""
 import ctypes as ct
 import csv
 import json
@@ -57,7 +57,7 @@ class Live:
 
 
 class Prefix(MOMSA8):
-    """Continue high-reach sets alongside the original fair adjacent search."""
+    """Add conditional prefix expansion to the base search."""
     def initialize(self):
         pop = super().initialize()
         self.enabled = any(c.fitness[1]==-1 and c.fitness[0]>=.1*self.n
@@ -68,7 +68,7 @@ class Prefix(MOMSA8):
         net = self.ev.network
         u,v = net.source,net.target
         deg = lambda x: np.bincount(x,minlength=self.n)
-        # Downweight destinations with many independent chances of being reached.
+        # Prefer targets that have few other chances of being reached.
         miss = np.exp(np.bincount(v,weights=np.log1p(-net.probability),minlength=self.n))
         residual = miss+np.bincount(u,weights=net.probability*miss[v],minlength=self.n)
         orders = [np.argsort(-s,kind='stable') for s in

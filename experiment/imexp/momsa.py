@@ -1,8 +1,4 @@
-"""Final MO-MSA and component ablations used by the paper.
-
-The public name is MO-MSA.  Earlier internal version labels are intentionally
-absent from the experiment interface.
-"""
+"""MO-MSA and the ablation variants used in the experiments."""
 from __future__ import annotations
 
 import numpy as np
@@ -14,7 +10,7 @@ from .momsa9 import representatives
 
 
 class MOMSA(MOMSA8):
-    """MO-MSA with conditional cardinality-prefix expansion."""
+    """MO-MSA with conditional prefix expansion."""
 
     force_prefix = False
     prefix_quotas = (6, 4, 2)
@@ -83,11 +79,11 @@ class MOMSA(MOMSA8):
 
 
 class NoPrefix(MOMSA8):
-    """Remove conditional prefix expansion."""
+    """MO-MSA without prefix expansion."""
 
 
 class NoTemporalPrior(MOMSA):
-    """Remove the temporal discount from initialization proposal scores."""
+    """Use static activity scores during initialization."""
 
     def initialize(self):
         proxy = copy(self.ev)
@@ -112,7 +108,7 @@ class NoTemporalPrior(MOMSA):
 
 
 class RandomFairExchange(MOMSA):
-    """Replace coverage-guided equal-cardinality exchange by random exchange."""
+    """Use random same-size exchanges."""
 
     def _exchange(self, parent):
         selected = np.flatnonzero(parent.genes)
@@ -129,20 +125,20 @@ class RandomFairExchange(MOMSA):
 
 
 class NoAdjacent(MOMSA):
-    """Remove adjacent-cardinality continuation while retaining prefix expansion."""
+    """Disable moves between adjacent cardinalities."""
 
     def _offspring(self, parent, leader, progress):
         return MOMSA2._offspring(self, parent, leader, progress)
 
 
 class AlwaysPrefix(MOMSA):
-    """Always enable prefix expansion, used only in the mechanism supplement."""
+    """Run prefix expansion on every network."""
 
     force_prefix = True
 
 
 class NoResidualPrefix(MOMSA):
-    """Move residual-coverage proposal slots to activity ranking."""
+    """Build prefixes without the residual-coverage ranking."""
 
     prefix_quotas = (10, 0, 2)
 

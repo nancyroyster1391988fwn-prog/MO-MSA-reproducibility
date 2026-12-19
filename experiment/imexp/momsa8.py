@@ -1,11 +1,11 @@
-"""Adjacent-cardinality continuation for MO-MSA. Only TIC scores enter selection."""
+"""Moves between neighboring seed-set sizes."""
 import numpy as np
 
 from .momsa7 import NoDeficitInit
 
 
 class MOMSA8(NoDeficitInit):
-    """Reuse the best measured fair set at k to propose a set at k +/- 1."""
+    """Grow or shrink a measured set by one node."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -22,8 +22,7 @@ class MOMSA8(NoDeficitInit):
             nodes = np.flatnonzero(parent.genes)
         if not len(nodes):
             return None
-        # The seed itself is certain. Discount outgoing service by the
-        # fraction still uncovered in the respective destination group.
+        # Give less credit to contacts aimed at groups already well covered.
         change = self.service[nodes] * (1. - rates)
         change[np.arange(len(nodes)), self.node_group[nodes]] += rates[self.node_group[nodes]]
         predicted = np.clip(rates + step * change / self.sizes, 0., 1.)
@@ -37,7 +36,7 @@ class MOMSA8(NoDeficitInit):
         return None
 
     def _offspring(self, parent, leader, progress):
-        # Reserve one in three ordinary proposals. V7's exchange slots remain.
+        # One third of ordinary proposals follow a neighboring size layer.
         if self.group_aware and self.budget > 1 and self.rng.random() < 1/3:
             width = self.budget - 1
             pos = self.cursor % (2 * width)
